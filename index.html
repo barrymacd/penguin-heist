@@ -253,7 +253,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <div id="plist"></div>
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.12 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.13 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -418,7 +418,7 @@ function compute(){
   const first=asc.find(l=>l.type==='daily'&&l.at>=GAME_OPEN),startAt=first?first.at:null;
   const addHold=(team,a,b)=>{if(startAt==null||!s[team])return;const x=Math.max(a,startAt),y=Math.min(b,end);if(y>x)s[team].hold+=y-x};
   for(const l of asc){
-    const S=s[l.team_id],R=s[l.raider_id];
+    const S=l.voided?null:s[l.team_id],R=l.voided?null:s[l.raider_id];
     if(l.type==='steal'&&S){S.pts+=PTS.steal;S.steals++}
     if(l.type==='daily'&&S){S.pts+=PTS.daily;S.daily++}
     if(l.type==='caught'){if(S)S.catches++;if(R){R.pts+=PTS.raider;R.caught++}}
@@ -489,10 +489,11 @@ function renderFeed(){
   if(!logs.length){$('#feed').innerHTML='<div class="empty">No points logged yet. The first steal goes here.</div>';return}
   const shown=logs.slice(0,showN);
   $('#feed').innerHTML=shown.map(l=>{
-    const [title,b,cls]=label(l),th=thumbs.get(l.id),mayDel=isAdmin()||(me&&l.player_id===me.player_id);
+    let [title,b,cls]=label(l);if(l.voided&&l.type!=='start'){b='0 · points voided';cls='zero'}
+    const th=thumbs.get(l.id),mayDel=isAdmin()||(me&&l.player_id===me.player_id);
     const canAdd=isAdmin()||(myTeam()&&(l.team_id===myTeam()||l.raider_id===myTeam()));
     const pic=l.photo===false?`<div class="nophoto"><span>No photo yet</span>${canAdd?`<button class="btn small" data-addphoto="${esc(l.id)}">${addingPhoto===l.id?'Uploading…':'Add photo'}</button>`:''}</div>`:th?`<button class="phbtn" data-full="${esc(l.id)}" aria-label="Open full photo"><img alt="Proof photo" src="${esc(th)}"></button>`:th===''?`<button class="phbtn tap" data-full="${esc(l.id)}">Tap to view photo</button>`:`<span>Loading photo…</span>`;
-    return `<article class="post"><div class="ph">${pic}</div><div class="pb"><div class="pt">${title}<span class="badge ${cls}">${esc(b)}</span></div>${l.note?`<div>${esc(l.note)}</div>`:''}<div class="meta">${esc(when(l.at))} · posted by ${esc(nick(l.player_id))}</div>${mayDel?`<button class="del" data-del="${esc(l.id)}">${pending===l.id?'Tap again to delete':'Delete'}</button>`:''}${socialHtml(l)}</div></article>`;
+    return `<article class="post"><div class="ph">${pic}</div><div class="pb"><div class="pt">${title}<span class="badge ${cls}">${esc(b)}</span></div>${l.note?`<div>${esc(l.note)}</div>`:''}<div class="meta">${esc(when(l.at))} · posted by ${esc(nick(l.player_id))}</div>${mayDel?`<button class="del" data-del="${esc(l.id)}">${pending===l.id?'Tap again to delete':'Delete'}</button>`:''}${isAdmin()&&l.type!=='start'?` <button class="del" data-void="${esc(l.id)}">${l.voided?'Restore points':pending==='v:'+l.id?'Tap again to void points':'Void points'}</button>`:''}${socialHtml(l)}</div></article>`;
   }).join('')+(logs.length>showN?`<div style="grid-column:1/-1;text-align:center"><button class="btn ghost" id="moreBtn">Show ${Math.min(10,logs.length-showN)} more</button></div>`:'');
   document.querySelectorAll('[data-cin]').forEach(i=>{const d=drafts.get(i.dataset.cin);if(d)i.value=d});
   loadThumbs(shown.filter(l=>l.photo!==false).map(l=>l.id));
@@ -538,6 +539,7 @@ async function refresh(full){
       const fresh=(st.logs||[]).filter(l=>!logs.some(x=>x.id===l.id));logs=[...fresh,...logs].sort((a,b)=>b.seq-a.seq);
       if(logs.length!==Math.min(st.log_count,500)){st=await rpc('get_state',{p_game:game});logs=st.logs||[];full=true}}
     teams=st.teams||[];players=st.players||[];skew=(st.now||Date.now())-Date.now();
+    if(Array.isArray(st.voided)){const v=new Set(st.voided);for(const l of logs)l.voided=v.has(l.id)}
     if(Array.isArray(st.missing)){const miss=new Set(st.missing);for(const l of logs){const had=l.photo;l.photo=!miss.has(l.id);if(had===false&&l.photo)thumbs.delete(l.id)}}
     maxSeq=logs.reduce((m,l)=>Math.max(m,l.seq),0);
     if(token&&(full||!me||!me.nickname)){const w=await rpc('whoami',{p_game:game,p_token:token});if(w)me=w;else{me=null;token=null;store.set('ph-token',null)}}
@@ -666,6 +668,12 @@ $('#addPhotoIn').addEventListener('change',async()=>{
   addingPhoto=null;renderFeed();
 });
 $('#feed').addEventListener('click',async e=>{
+  const vd=e.target.dataset&&e.target.dataset.void;
+  if(vd){const l=logs.find(x=>x.id===vd);if(!l)return;
+    if(!l.voided&&pending!=='v:'+vd){pending='v:'+vd;renderFeed();return}
+    pending=null;const was=l.voided;l.voided=!was;render();
+    try{await rpc('admin_set_void',{p_game:game,p_admin:admin,p_log:vd,p_void:!was})}catch(err){l.voided=was;render();banner(err.message)}
+    return}
   const ap=e.target.closest('[data-addphoto]');if(ap){if(addingPhoto)return;photoFor=ap.dataset.addphoto;$('#addPhotoIn').click();return}
   const rb=e.target.closest('[data-react]');
   if(rb){if(!token||!myTeam()){openJoin();return}
