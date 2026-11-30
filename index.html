@@ -116,6 +116,7 @@ label.f{display:grid;gap:6px;font-weight:700}
 @media(max-width:480px){.two{grid-template-columns:1fr}.row{grid-template-columns:28px minmax(0,1fr) auto;padding:10px 12px;gap:8px}.pts{font-size:24px}.prow{grid-template-columns:1fr 1fr}.prow span{grid-column:1/-1}}
 
 [hidden]{display:none!important}
+.nophoto{display:grid;justify-items:center;gap:10px;color:var(--soft);font-weight:700;font-size:15px}
 .social{display:grid;gap:6px;margin-top:6px;border-top:1px solid var(--line);padding-top:8px}
 .reacts{display:flex;gap:6px;flex-wrap:wrap}
 .rx{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:4px 10px;min-height:36px;font:700 15px Nunito;color:var(--ink);cursor:pointer}
@@ -252,7 +253,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <div id="plist"></div>
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.11 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.12 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -274,7 +275,8 @@ label.f{display:grid;gap:6px;font-weight:700}
       <label class="f">Other family<select id="other"></select></label>
     </div>
     <label class="kid" id="kidWrap"><input type="checkbox" id="kid"><span><b>A 7th grader was on this raid.</b></span></label>
-    <label class="f">Photo (required)<input type="file" id="photo" accept="image/*"></label>
+    <label class="f"><span id="photoLbl">Photo (required)</span><input type="file" id="photo" accept="image/*"></label>
+    <input type="file" id="addPhotoIn" accept="image/*" hidden>
     <img class="prev" id="prev" alt="Photo preview">
     <label class="f">Note (optional)<textarea id="noteIn" rows="2" maxlength="200" placeholder="Snuck in during halftime"></textarea></label>
     <p class="err" id="err"></p>
@@ -374,6 +376,7 @@ let game=store.get('ph-game'),token=store.get('ph-token'),admin=store.get('ph-ad
 let teams=[],players=[],logs=[],me=null,pending=null,editing=null,picked=null,skew=0;
 const thumbs=new Map();let showN=10,maxSeq=0,syncing=false;
 const EMO=['😂','🔥','👀','😮','🐧'];
+let addingPhoto=null,photoFor=null;
 let comments=[],cSeq=0,reacts={},mineR=new Set(),feedDirty=false;const openThreads=new Set(),drafts=new Map();
 async function loadSocial(full){
   try{
@@ -487,11 +490,12 @@ function renderFeed(){
   const shown=logs.slice(0,showN);
   $('#feed').innerHTML=shown.map(l=>{
     const [title,b,cls]=label(l),th=thumbs.get(l.id),mayDel=isAdmin()||(me&&l.player_id===me.player_id);
-    const pic=th?`<button class="phbtn" data-full="${esc(l.id)}" aria-label="Open full photo"><img alt="Proof photo" src="${esc(th)}"></button>`:th===''?`<button class="phbtn tap" data-full="${esc(l.id)}">Tap to view photo</button>`:`<span>Loading photo…</span>`;
+    const canAdd=isAdmin()||(myTeam()&&(l.team_id===myTeam()||l.raider_id===myTeam()));
+    const pic=l.photo===false?`<div class="nophoto"><span>No photo yet</span>${canAdd?`<button class="btn small" data-addphoto="${esc(l.id)}">${addingPhoto===l.id?'Uploading…':'Add photo'}</button>`:''}</div>`:th?`<button class="phbtn" data-full="${esc(l.id)}" aria-label="Open full photo"><img alt="Proof photo" src="${esc(th)}"></button>`:th===''?`<button class="phbtn tap" data-full="${esc(l.id)}">Tap to view photo</button>`:`<span>Loading photo…</span>`;
     return `<article class="post"><div class="ph">${pic}</div><div class="pb"><div class="pt">${title}<span class="badge ${cls}">${esc(b)}</span></div>${l.note?`<div>${esc(l.note)}</div>`:''}<div class="meta">${esc(when(l.at))} · posted by ${esc(nick(l.player_id))}</div>${mayDel?`<button class="del" data-del="${esc(l.id)}">${pending===l.id?'Tap again to delete':'Delete'}</button>`:''}${socialHtml(l)}</div></article>`;
   }).join('')+(logs.length>showN?`<div style="grid-column:1/-1;text-align:center"><button class="btn ghost" id="moreBtn">Show ${Math.min(10,logs.length-showN)} more</button></div>`:'');
   document.querySelectorAll('[data-cin]').forEach(i=>{const d=drafts.get(i.dataset.cin);if(d)i.value=d});
-  loadThumbs(shown.map(l=>l.id));
+  loadThumbs(shown.filter(l=>l.photo!==false).map(l=>l.id));
 }
 // thumbnails: phone cache first, then one batched request for the rest
 async function loadThumbs(ids){
@@ -534,6 +538,7 @@ async function refresh(full){
       const fresh=(st.logs||[]).filter(l=>!logs.some(x=>x.id===l.id));logs=[...fresh,...logs].sort((a,b)=>b.seq-a.seq);
       if(logs.length!==Math.min(st.log_count,500)){st=await rpc('get_state',{p_game:game});logs=st.logs||[];full=true}}
     teams=st.teams||[];players=st.players||[];skew=(st.now||Date.now())-Date.now();
+    if(Array.isArray(st.missing)){const miss=new Set(st.missing);for(const l of logs){const had=l.photo;l.photo=!miss.has(l.id);if(had===false&&l.photo)thumbs.delete(l.id)}}
     maxSeq=logs.reduce((m,l)=>Math.max(m,l.seq),0);
     if(token&&(full||!me||!me.nickname)){const w=await rpc('whoami',{p_game:game,p_token:token});if(w)me=w;else{me=null;token=null;store.set('ph-token',null)}}
     await loadSocial(full);
@@ -566,6 +571,7 @@ const type=()=>document.querySelector('input[name=type]:checked').value;
 function syncForm(){
   $('#fCaught').style.display=type()==='caught'?'grid':'none';
   $('#kidWrap').hidden=type()!=='steal';
+  $('#photoLbl').textContent=isAdmin()?'Photo (optional for owner posts; the family can add it later)':'Photo (required)';
   $('#forPick').hidden=!isAdmin();$('#forFixed').hidden=isAdmin();
   const mt=myTeam();$('#forBox').innerHTML=mt?`${avatar(tById(mt)?.avatar,30)}${esc(tName(mt))}`:'No family yet';
 }
@@ -623,15 +629,16 @@ async function shrink(file,max,q){
 }
 $('#logForm').addEventListener('submit',async e=>{
   e.preventDefault();const t=type(),f=$('#photo').files[0];
-  if(!f){$('#err').textContent='Add a photo. Every point needs proof.';return}
+  if(!f&&!isAdmin()){$('#err').textContent='Add a photo. Every point needs proof.';return}
   if(t==='steal'&&!$('#kid').checked){$('#err').textContent='A 7th grader has to be on every raid.';return}
   const btn=$('#sendBtn');btn.disabled=true;btn.textContent='Posting…';$('#err').textContent='';
   try{
-    let data=await shrink(f,900,.72);if(data.length>300000)data=await shrink(f,640,.6);
-    let thumb=await shrink(f,360,.6);if(thumb.length>55000)thumb=await shrink(f,260,.5);
+    let data=null,thumb=null;
+    if(f){data=await shrink(f,900,.72);if(data.length>300000)data=await shrink(f,640,.6);
+    thumb=await shrink(f,360,.6);if(thumb.length>55000)thumb=await shrink(f,260,.5);}
     const common={p_game:game,p_type:t,p_other:t==='caught'?$('#other').value:null,p_role:document.querySelector('input[name=role]:checked').value,p_note:$('#noteIn').value,p_photo:data,p_thumb:thumb,p_kid:t==='steal'&&$('#kid').checked};
     const id=isAdmin()?await rpc('admin_post_entry',{...common,p_admin:admin,p_team:$('#team').value}):await rpc('post_entry',{...common,p_token:token});
-    if(id){thumbs.set(id,thumb);idb.set('t:'+id,thumb);idb.set('f:'+id,data)}
+    if(id&&data){thumbs.set(id,thumb);idb.set('t:'+id,thumb);idb.set('f:'+id,data)}
     closeAll();$('#logForm').reset();$('#prev').style.display='none';syncForm();refresh();
   }catch(err){$('#err').textContent=err.message}
   btn.disabled=false;btn.textContent='Post it';
@@ -646,7 +653,20 @@ async function sendComment(id){
   catch(err){banner(err.message)}
   if(inp)inp.disabled=false;feedDirty=false;renderFeed();
 }
+$('#addPhotoIn').addEventListener('change',async()=>{
+  const f=$('#addPhotoIn').files[0],id=photoFor;$('#addPhotoIn').value='';if(!f||!id)return;
+  addingPhoto=id;renderFeed();
+  try{
+    let data=await shrink(f,900,.72);if(data.length>300000)data=await shrink(f,640,.6);
+    let thumb=await shrink(f,360,.6);if(thumb.length>55000)thumb=await shrink(f,260,.5);
+    if(isAdmin())await rpc('admin_add_photo',{p_game:game,p_admin:admin,p_log:id,p_photo:data,p_thumb:thumb});
+    else await rpc('add_photo',{p_game:game,p_token:token,p_log:id,p_photo:data,p_thumb:thumb});
+    thumbs.set(id,thumb);idb.set('t:'+id,thumb);idb.set('f:'+id,data);const l=logs.find(x=>x.id===id);if(l)l.photo=true;
+  }catch(err){banner(err.message)}
+  addingPhoto=null;renderFeed();
+});
 $('#feed').addEventListener('click',async e=>{
+  const ap=e.target.closest('[data-addphoto]');if(ap){if(addingPhoto)return;photoFor=ap.dataset.addphoto;$('#addPhotoIn').click();return}
   const rb=e.target.closest('[data-react]');
   if(rb){if(!token||!myTeam()){openJoin();return}
     const id=rb.dataset.react,emo=rb.dataset.emo,key=id+'|'+emo,on=mineR.has(key),rx=reacts[id]=reacts[id]||{};
