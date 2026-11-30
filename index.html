@@ -116,6 +116,14 @@ label.f{display:grid;gap:6px;font-weight:700}
 @media(max-width:480px){.two{grid-template-columns:1fr}.row{grid-template-columns:28px minmax(0,1fr) auto;padding:10px 12px;gap:8px}.pts{font-size:24px}.prow{grid-template-columns:1fr 1fr}.prow span{grid-column:1/-1}}
 
 [hidden]{display:none!important}
+.social{display:grid;gap:6px;margin-top:6px;border-top:1px solid var(--line);padding-top:8px}
+.reacts{display:flex;gap:6px;flex-wrap:wrap}
+.rx{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:4px 10px;min-height:36px;font:700 15px Nunito;color:var(--ink);cursor:pointer}
+.rx.on{border-color:var(--red);background:var(--redbg)}
+.thr{background:none;border:0;color:var(--red);font:700 14px Nunito;cursor:pointer;padding:6px 0;text-align:left;min-height:36px}
+.cmts{display:grid;gap:6px}.cm{font-size:14px;background:var(--bg);border-radius:10px;padding:6px 10px;overflow-wrap:anywhere}
+.cm .del{padding:0 0 0 4px}
+.cform{display:flex;gap:6px}.cform input{min-height:40px;padding:8px 10px}.cform .btn{flex:none}
 .usage{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px}
 .meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--green)}
 .meter i.warn{background:var(--gold)}.meter i.bad{background:var(--red)}
@@ -244,7 +252,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <div id="plist"></div>
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.10 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.11 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -365,6 +373,30 @@ async function rpc(fn,args){
 let game=store.get('ph-game'),token=store.get('ph-token'),admin=store.get('ph-admin');
 let teams=[],players=[],logs=[],me=null,pending=null,editing=null,picked=null,skew=0;
 const thumbs=new Map();let showN=10,maxSeq=0,syncing=false;
+const EMO=['😂','🔥','👀','😮','🐧'];
+let comments=[],cSeq=0,reacts={},mineR=new Set(),feedDirty=false;const openThreads=new Set(),drafts=new Map();
+async function loadSocial(full){
+  try{
+    let s=await rpc('get_social',{p_game:game,p_since:full?0:cSeq,p_token:token||''});
+    if(full)comments=s.comments||[];
+    else{const fresh=(s.comments||[]).filter(c=>!comments.some(x=>x.id===c.id));comments=[...comments,...fresh]}
+    if(comments.length!==s.comment_count){s=await rpc('get_social',{p_game:game,p_since:0,p_token:token||''});comments=s.comments||[]}
+    comments.sort((a,b)=>a.seq-b.seq);cSeq=comments.reduce((m,c)=>Math.max(m,c.seq),0);
+    reacts={};for(const r of s.reactions||[])(reacts[r.log_id]=reacts[r.log_id]||{})[r.emoji]=r.n;
+    mineR=new Set((s.mine||[]).map(r=>r.log_id+'|'+r.emoji));
+  }catch(e){}
+}
+function socialHtml(l){
+  const rx=reacts[l.id]||{},cs=comments.filter(c=>c.log_id===l.id),isOpen=openThreads.has(l.id);
+  const bar=EMO.map(e=>{const n=rx[e]||0,on=mineR.has(l.id+'|'+e);return `<button class="rx${on?' on':''}" data-react="${esc(l.id)}" data-emo="${e}" aria-pressed="${on}">${e}${n?` <span>${n}</span>`:''}</button>`}).join('');
+  let h=`<div class="social"><div class="reacts">${bar}</div><button class="thr" data-thread="${esc(l.id)}">${cs.length?`Comments (${cs.length})`:'Add a comment'}${isOpen?' ▴':''}</button>`;
+  if(isOpen){
+    h+=`<div class="cmts">${cs.map(c=>{const p=players.find(x=>x.id===c.player_id),fam=p&&p.team_id?tName(p.team_id):'',mine=me&&c.player_id===me.player_id;
+      return `<div class="cm"><b>${esc(p?p.nickname:'A former player')}</b>${fam?` <span class="meta">(${esc(fam)})</span>`:''} ${esc(c.body)} <span class="meta">· ${esc(when(c.at))}</span>${mine||isAdmin()?` <button class="del" data-cdel="${esc(c.id)}">${pending==='c:'+c.id?'Tap again to delete':'Delete'}</button>`:''}</div>`}).join('')}</div>`;
+    h+=token&&myTeam()?`<div class="cform"><input data-cin="${esc(l.id)}" maxlength="200" placeholder="Add a comment" aria-label="Add a comment" enterkeyhint="send"><button class="btn small" data-csend="${esc(l.id)}">Post</button></div>`:`<p class="note">Join your family to comment.</p>`;
+  }
+  return h+'</div>';
+}
 const idb=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('penguin-heist',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
   return{get:async k=>{try{const d=await open();return await new Promise(r=>{const q=d.transaction('img').objectStore('img').get(k);q.onsuccess=()=>r(q.result??null);q.onerror=()=>r(null)})}catch(e){return null}},
          set:async(k,v)=>{try{const d=await open();d.transaction('img','readwrite').objectStore('img').put(v,k)}catch(e){}}}})();
@@ -449,13 +481,16 @@ function label(l){
 }
 const nick=id=>{const p=players.find(x=>x.id===id);return p?p.nickname:(id?'a former player':'the game owner')};
 function renderFeed(){
+  const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('[data-cin]')){feedDirty=true;return}
+  feedDirty=false;
   if(!logs.length){$('#feed').innerHTML='<div class="empty">No points logged yet. The first steal goes here.</div>';return}
   const shown=logs.slice(0,showN);
   $('#feed').innerHTML=shown.map(l=>{
     const [title,b,cls]=label(l),th=thumbs.get(l.id),mayDel=isAdmin()||(me&&l.player_id===me.player_id);
     const pic=th?`<button class="phbtn" data-full="${esc(l.id)}" aria-label="Open full photo"><img alt="Proof photo" src="${esc(th)}"></button>`:th===''?`<button class="phbtn tap" data-full="${esc(l.id)}">Tap to view photo</button>`:`<span>Loading photo…</span>`;
-    return `<article class="post"><div class="ph">${pic}</div><div class="pb"><div class="pt">${title}<span class="badge ${cls}">${esc(b)}</span></div>${l.note?`<div>${esc(l.note)}</div>`:''}<div class="meta">${esc(when(l.at))} · posted by ${esc(nick(l.player_id))}</div>${mayDel?`<button class="del" data-del="${esc(l.id)}">${pending===l.id?'Tap again to delete':'Delete'}</button>`:''}</div></article>`;
+    return `<article class="post"><div class="ph">${pic}</div><div class="pb"><div class="pt">${title}<span class="badge ${cls}">${esc(b)}</span></div>${l.note?`<div>${esc(l.note)}</div>`:''}<div class="meta">${esc(when(l.at))} · posted by ${esc(nick(l.player_id))}</div>${mayDel?`<button class="del" data-del="${esc(l.id)}">${pending===l.id?'Tap again to delete':'Delete'}</button>`:''}${socialHtml(l)}</div></article>`;
   }).join('')+(logs.length>showN?`<div style="grid-column:1/-1;text-align:center"><button class="btn ghost" id="moreBtn">Show ${Math.min(10,logs.length-showN)} more</button></div>`:'');
+  document.querySelectorAll('[data-cin]').forEach(i=>{const d=drafts.get(i.dataset.cin);if(d)i.value=d});
   loadThumbs(shown.map(l=>l.id));
 }
 // thumbnails: phone cache first, then one batched request for the rest
@@ -501,6 +536,7 @@ async function refresh(full){
     teams=st.teams||[];players=st.players||[];skew=(st.now||Date.now())-Date.now();
     maxSeq=logs.reduce((m,l)=>Math.max(m,l.seq),0);
     if(token&&(full||!me||!me.nickname)){const w=await rpc('whoami',{p_game:game,p_token:token});if(w)me=w;else{me=null;token=null;store.set('ph-token',null)}}
+    await loadSocial(full);
     banner('');render();
   }catch(e){
     if(e.code==='28P01'){game=null;store.set('ph-game',null);syncing=false;showGate('The game password changed. Enter the new one.');return}
@@ -600,7 +636,29 @@ $('#logForm').addEventListener('submit',async e=>{
   }catch(err){$('#err').textContent=err.message}
   btn.disabled=false;btn.textContent='Post it';
 });
+$('#feed').addEventListener('input',e=>{const id=e.target.dataset&&e.target.dataset.cin;if(id)drafts.set(id,e.target.value)});
+$('#feed').addEventListener('focusout',()=>{setTimeout(()=>{if(feedDirty)renderFeed()},250)});
+$('#feed').addEventListener('keydown',e=>{const id=e.target.dataset&&e.target.dataset.cin;if(id&&e.key==='Enter'){e.preventDefault();sendComment(id)}});
+async function sendComment(id){
+  const body=(drafts.get(id)||'').trim();if(!body)return;
+  const inp=document.querySelector(`[data-cin="${CSS.escape(id)}"]`);if(inp){inp.disabled=true}
+  try{await rpc('add_comment',{p_game:game,p_token:token,p_log:id,p_body:body});drafts.delete(id);if(inp){inp.value='';inp.blur()}await loadSocial(false)}
+  catch(err){banner(err.message)}
+  if(inp)inp.disabled=false;feedDirty=false;renderFeed();
+}
 $('#feed').addEventListener('click',async e=>{
+  const rb=e.target.closest('[data-react]');
+  if(rb){if(!token||!myTeam()){openJoin();return}
+    const id=rb.dataset.react,emo=rb.dataset.emo,key=id+'|'+emo,on=mineR.has(key),rx=reacts[id]=reacts[id]||{};
+    if(on){mineR.delete(key);rx[emo]=Math.max(0,(rx[emo]||1)-1)}else{mineR.add(key);rx[emo]=(rx[emo]||0)+1}renderFeed();
+    try{await rpc('toggle_reaction',{p_game:game,p_token:token,p_log:id,p_emoji:emo})}catch(err){banner(err.message);await loadSocial(true);renderFeed()}
+    return}
+  const tb=e.target.closest('[data-thread]');
+  if(tb){const id=tb.dataset.thread;if(openThreads.has(id))openThreads.delete(id);else openThreads.add(id);renderFeed();return}
+  const sb=e.target.closest('[data-csend]');if(sb){sendComment(sb.dataset.csend);return}
+  const cd=e.target.dataset&&e.target.dataset.cdel;
+  if(cd){if(pending!=='c:'+cd){pending='c:'+cd;renderFeed();return}
+    pending=null;try{isAdmin()?await rpc('admin_delete_comment',{p_game:game,p_admin:admin,p_id:cd}):await rpc('delete_comment',{p_game:game,p_token:token,p_id:cd});await loadSocial(true)}catch(err){banner(err.message)}renderFeed();return}
   if(e.target.id==='moreBtn'){showN+=10;renderFeed();return}
   const fb=e.target.closest('[data-full]');if(fb){openFull(fb.dataset.full);return}
   const id=e.target.dataset&&e.target.dataset.del;if(!id)return;
