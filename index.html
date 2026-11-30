@@ -239,7 +239,7 @@ label.f{display:grid;gap:6px;font-weight:700}
       <li>Steals are open 24/7 unless stated below.</li>
       <li>No steal-backs: if your penguin gets stolen, you can't take it back from that family on the steal date or the next date. Stolen on the 5th means you can steal it back starting 12:00am on the 7th. If another family steals it first, you're free to go after them.</li>
       <li>Christmas freeze: no stealing from 10pm Christmas Eve to 6am Dec 26.</li>
-      <li>The game starts Nov 30 when the starting family posts the first yard photo. No steals before then.</li>
+      <li>The game starts Nov 30 as soon as the starting yard is set.</li>
       <li>The game ends at 12:00 noon on Dec 31.</li></ul></div>
   </div>
 </div></section>
@@ -253,7 +253,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <div id="plist"></div>
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.13 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.14 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -415,7 +415,7 @@ function compute(){
   const s={};teams.forEach(t=>s[t.id]={pts:0,steals:0,daily:0,catches:0,caught:0,hold:0});
   const asc=[...logs].sort((a,b)=>a.seq-b.seq),end=Math.min(now(),GAME_END);
   let holder=null,since=0,lock=null;
-  const first=asc.find(l=>l.type==='daily'&&l.at>=GAME_OPEN),startAt=first?first.at:null;
+  const first=asc.find(l=>l.type==='start'),startAt=first?Math.max(first.at,GAME_OPEN):null;
   const addHold=(team,a,b)=>{if(startAt==null||!s[team])return;const x=Math.max(a,startAt),y=Math.min(b,end);if(y>x)s[team].hold+=y-x};
   for(const l of asc){
     const S=l.voided?null:s[l.team_id],R=l.voided?null:s[l.raider_id];
@@ -449,10 +449,10 @@ function renderStatus(){
   $('#holderAv').innerHTML=holder?avatar(t?.avatar,52):'';
   $('#holderAddr').innerHTML=t&&t.address?`${esc(t.address)} · <a href="${esc(mapUrl(t.address))}" target="_blank" rel="noopener">Directions</a>`:'';
   fitSign(holder?tName(holder):'Nobody yet');
-  $('#held').textContent=!holder?'Waiting for the starting yard.':startAt==null?'Play starts when the first yard photo is posted on or after Nov 30.':`Held for ${dur(Math.min(n,GAME_END)-Math.max(since,startAt))} · since ${when(Math.max(since,startAt))}`;
+  $('#held').textContent=!holder?'Waiting for the starting yard.':startAt==null?'Play starts once the starting yard is set.':`Held for ${dur(Math.min(n,GAME_END)-Math.max(since,startAt))} · since ${when(Math.max(since,startAt))}`;
   const ph=$('#phase');ph.className='chip';let p;
   if(n<GAME_OPEN)p=`Game starts Nov 30 · in ${dur(GAME_OPEN-n)}`;
-  else if(startAt==null&&n<GAME_END)p='Starts with the first yard photo · no steals yet';
+  else if(startAt==null&&n<GAME_END)p='Waiting for the starting yard · no steals yet';
   else if(n<FREEZE_START)p=`Open season · Christmas freeze in ${dur(FREEZE_START-n)}`;
   else if(n<FREEZE_END){ph.classList.add('freeze');p='Christmas freeze · no steals until Dec 26, 6am'}
   else if(n<GAME_END)p=`Open season · game ends in ${dur(GAME_END-n)}`;
