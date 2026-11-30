@@ -226,7 +226,7 @@ label.f{display:grid;gap:6px;font-weight:700}
   <div class="rules">
     <div class="rule"><h3>Scoring</h3><ul>
       <li>Steal: <b>+3</b>. A 7th grader must be present on every raid.</li>
-      <li>Yard photo: <b>+1</b>, once per date, only while you hold it. Example: steal at 11pm, snap another at 12:01am, and that's +4.</li>
+      <li>Yard photo: <b>+1</b>, once per date while you hold it, starting the day after you steal it. Example: steal at 11pm, snap one at 12:01am, and that's +4.</li>
       <li>Caught in the act: raiders <b>−2</b>. No points for the catch.</li>
       <li>Every point needs a photo. Caught teams, be good sports and pose.</li>
       <li>Each phone joins one family with that family's PIN and can only post for that family.</li></ul></div>
@@ -253,7 +253,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <div id="plist"></div>
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.14 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.15 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -274,6 +274,7 @@ label.f{display:grid;gap:6px;font-weight:700}
       </div>
       <label class="f">Other family<select id="other"></select></label>
     </div>
+    <p class="note" id="dailyNote" hidden style="font-size:15px;color:var(--ink)"><b>No point today.</b> Yard photos start earning points the day after a steal. You can still post it.</p>
     <label class="kid" id="kidWrap"><input type="checkbox" id="kid"><span><b>A 7th grader was on this raid.</b></span></label>
     <label class="f"><span id="photoLbl">Photo (required)</span><input type="file" id="photo" accept="image/*"></label>
     <input type="file" id="addPhotoIn" accept="image/*" hidden>
@@ -339,6 +340,7 @@ label.f{display:grid;gap:6px;font-weight:700}
 const SB='https://hvmagjyryzhsratcnqfd.supabase.co',KEY='sb_publishable_Ly4nnkiwEK_IvMengUtjLg_LTiRMzDf';
 const TZ='America/Chicago';
 const PTS={steal:3,daily:1,raider:-2};
+const SAMEDAY_FROM_SEQ=34; // yard photos after this post earn nothing on the same date as the steal
 const FREEZE_START=Date.parse('2026-12-25T04:00:00Z'); // Dec 24 10pm CST
 const FREEZE_END=Date.parse('2026-12-26T12:00:00Z');   // Dec 26 6am CST
 const GAME_OPEN=Date.parse('2026-11-30T06:00:00Z');    // Nov 30 12am CST; play starts with the first yard photo after this
@@ -414,18 +416,18 @@ function unlockAt(t){const [y,m,d]=dayOf(t).split('-').map(Number);return Date.U
 function compute(){
   const s={};teams.forEach(t=>s[t.id]={pts:0,steals:0,daily:0,catches:0,caught:0,hold:0});
   const asc=[...logs].sort((a,b)=>a.seq-b.seq),end=Math.min(now(),GAME_END);
-  let holder=null,since=0,lock=null;
+  let holder=null,since=0,lock=null,acq=null;
   const first=asc.find(l=>l.type==='start'),startAt=first?Math.max(first.at,GAME_OPEN):null;
   const addHold=(team,a,b)=>{if(startAt==null||!s[team])return;const x=Math.max(a,startAt),y=Math.min(b,end);if(y>x)s[team].hold+=y-x};
   for(const l of asc){
     const S=l.voided?null:s[l.team_id],R=l.voided?null:s[l.raider_id];
     if(l.type==='steal'&&S){S.pts+=PTS.steal;S.steals++}
-    if(l.type==='daily'&&S){S.pts+=PTS.daily;S.daily++}
+    if(l.type==='daily'){l.sameDay=l.seq>SAMEDAY_FROM_SEQ&&acq==='steal'&&l.team_id===holder&&dayOf(l.at)===dayOf(since);if(S&&!l.sameDay){S.pts+=PTS.daily;S.daily++}}
     if(l.type==='caught'){if(S)S.catches++;if(R){R.pts+=PTS.raider;R.caught++}}
-    if(l.type==='steal'||l.type==='start'){if(holder)addHold(holder,since,l.at);lock=(l.type==='steal'&&holder&&holder!==l.team_id)?{victim:holder,thief:l.team_id,until:unlockAt(l.at)}:null;holder=l.team_id;since=l.at}
+    if(l.type==='steal'||l.type==='start'){if(holder)addHold(holder,since,l.at);lock=(l.type==='steal'&&holder&&holder!==l.team_id)?{victim:holder,thief:l.team_id,until:unlockAt(l.at)}:null;holder=l.team_id;since=l.at;acq=l.type}
   }
   if(holder)addHold(holder,since,end);
-  return {s,holder,since,lock,startAt};
+  return {s,holder,since,lock,startAt,acq};
 }
 
 function fitSign(name){
@@ -479,7 +481,7 @@ function renderBoard(){
 function label(l){
   if(l.type==='steal')return [`${esc(tName(l.team_id))} stole the penguin`,`+${PTS.steal}`,'plus'];
   if(l.type==='daily')return [`${esc(tName(l.team_id))} yard photo`,`+${PTS.daily}`,'plus'];
-  if(l.type==='start')return [`It starts in ${esc(tName(l.team_id))}'s yard`,'0','zero'];
+  if(l.type==='start'){const n=tName(l.team_id);return [`It starts in ${esc(n)}${/s$/i.test(n)?"'":"'s"} yard`,'0','zero']}
   return [`${esc(tName(l.raider_id))} caught by ${esc(tName(l.team_id))}`,`${PTS.raider}`,'minus'];
 }
 const nick=id=>{const p=players.find(x=>x.id===id);return p?p.nickname:(id?'a former player':'the game owner')};
@@ -489,7 +491,7 @@ function renderFeed(){
   if(!logs.length){$('#feed').innerHTML='<div class="empty">No points logged yet. The first steal goes here.</div>';return}
   const shown=logs.slice(0,showN);
   $('#feed').innerHTML=shown.map(l=>{
-    let [title,b,cls]=label(l);if(l.voided&&l.type!=='start'){b='0 · points voided';cls='zero'}
+    let [title,b,cls]=label(l);if(l.voided&&l.type!=='start'){b='0 · points voided';cls='zero'}else if(l.sameDay){b='0 · same day as steal';cls='zero'}
     const th=thumbs.get(l.id),mayDel=isAdmin()||(me&&l.player_id===me.player_id);
     const canAdd=isAdmin()||(myTeam()&&(l.team_id===myTeam()||l.raider_id===myTeam()));
     const pic=l.photo===false?`<div class="nophoto"><span>No photo yet</span>${canAdd?`<button class="btn small" data-addphoto="${esc(l.id)}">${addingPhoto===l.id?'Uploading…':'Add photo'}</button>`:''}</div>`:th?`<button class="phbtn" data-full="${esc(l.id)}" aria-label="Open full photo"><img alt="Proof photo" src="${esc(th)}"></button>`:th===''?`<button class="phbtn tap" data-full="${esc(l.id)}">Tap to view photo</button>`:`<span>Loading photo…</span>`;
@@ -573,12 +575,13 @@ const type=()=>document.querySelector('input[name=type]:checked').value;
 function syncForm(){
   $('#fCaught').style.display=type()==='caught'?'grid':'none';
   $('#kidWrap').hidden=type()!=='steal';
+  {const c=compute(),tm=isAdmin()?$('#team').value:myTeam();$('#dailyNote').hidden=!(type()==='daily'&&c.acq==='steal'&&c.holder===tm&&dayOf(c.since)===dayOf(now()))}
   $('#photoLbl').textContent=isAdmin()?'Photo (optional for owner posts; the family can add it later)':'Photo (required)';
   $('#forPick').hidden=!isAdmin();$('#forFixed').hidden=isAdmin();
   const mt=myTeam();$('#forBox').innerHTML=mt?`${avatar(tById(mt)?.avatar,30)}${esc(tName(mt))}`:'No family yet';
 }
 $('#opts').addEventListener('change',syncForm);
-$('#team').addEventListener('change',()=>{$('#team').dataset.touched='1'});
+$('#team').addEventListener('change',()=>{$('#team').dataset.touched='1';syncForm()});
 function openJoin(){
   picked=null;$('#jPanel').hidden=true;
   $('#joinList').innerHTML=teams.length?teams.map(t=>`<button type="button" class="jbtn" data-pick="${esc(t.id)}">${avatar(t.avatar,40)}<span>${esc(t.name)}</span></button>`).join(''):'<p class="note">No families yet. Register yours below.</p>';
