@@ -116,6 +116,10 @@ label.f{display:grid;gap:6px;font-weight:700}
 @media(max-width:480px){.two{grid-template-columns:1fr}.row{grid-template-columns:28px minmax(0,1fr) auto;padding:10px 12px;gap:8px}.pts{font-size:24px}.prow{grid-template-columns:1fr 1fr}.prow span{grid-column:1/-1}}
 
 [hidden]{display:none!important}
+.news{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--redbg);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-weight:800}
+.newtag{display:inline-block;background:var(--red);color:#fff;border-radius:6px;padding:1px 7px;font:800 12px Nunito;vertical-align:2px}
+.post.isnew{border:2px solid var(--red)}
+.cm.cnew{background:var(--redbg)}
 .nophoto{display:grid;justify-items:center;gap:10px;color:var(--soft);font-weight:700;font-size:15px}
 .social{display:grid;gap:6px;margin-top:6px;border-top:1px solid var(--line);padding-top:8px}
 .reacts{display:flex;gap:6px;flex-wrap:wrap}
@@ -218,6 +222,7 @@ label.f{display:grid;gap:6px;font-weight:700}
 
 <section class="band alt"><div class="wrap">
   <h2>Heist feed</h2>
+  <div class="news" id="newsBar" hidden><span id="newsTxt"></span><button class="btn small" type="button" id="newsBtn">Show only new</button></div>
   <div class="feed" id="feed"><div class="empty">No points logged yet.</div></div>
 </div></section>
 
@@ -255,7 +260,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <div id="plist"></div>
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.17 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.18 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -381,6 +386,33 @@ let teams=[],players=[],logs=[],me=null,pending=null,editing=null,picked=null,sk
 const thumbs=new Map();let showN=10,maxSeq=0,syncing=false;
 const EMO=['😂','🔥','👀','😮','🐧'];
 let addingPhoto=null,photoFor=null;
+// Unread tracking, kept on this phone only (no server traffic)
+const seen=new Set(JSON.parse(store.get('ph-seen')||'[]')),readC=JSON.parse(store.get('ph-readc')||'{}');
+const keepNew=new Set(),hiC=new Set();let onlyNew=false,onlyNewIds=new Set(),seenInit=!!store.get('ph-seen');
+const saveSeen=()=>{store.set('ph-seen',JSON.stringify([...seen].slice(-800)));store.set('ph-readc',JSON.stringify(readC))};
+const mineLog=l=>me&&l.player_id===me.player_id;
+const isNewPost=l=>!mineLog(l)&&(!seen.has(l.id)||keepNew.has(l.id));
+const unreadC=l=>comments.filter(c=>c.log_id===l.id&&c.seq>(readC[l.id]||0)&&!(me&&c.player_id===me.player_id));
+function initSeen(){ // first visit on this phone: treat everything already posted as read
+  if(seenInit||!logs.length&&!comments.length)return;
+  for(const l of logs)seen.add(l.id);for(const c of comments)readC[c.log_id]=Math.max(readC[c.log_id]||0,c.seq);
+  seenInit=true;saveSeen();
+}
+function markThreadRead(id){
+  const cs=comments.filter(c=>c.log_id===id);if(!cs.length)return;
+  for(const c of cs)if(c.seq>(readC[id]||0)&&!(me&&c.player_id===me.player_id))hiC.add(c.id);
+  readC[id]=Math.max(readC[id]||0,...cs.map(c=>c.seq));saveSeen();
+}
+const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>{let ch=false;for(const e of es)if(e.isIntersecting){const id=e.target.dataset.id;if(id&&!seen.has(id)){seen.add(id);keepNew.add(id);ch=true}}if(ch)saveSeen()},{threshold:.5}):null;
+function renderNews(){
+  const np=logs.filter(l=>isNewPost(l)&&!keepNew.has(l.id)).length,uc=logs.reduce((n,l)=>n+unreadC(l).length,0),up=logs.filter(l=>unreadC(l).length).length;
+  const N=$('#newsBar');
+  if(onlyNew){N.hidden=false;$('#newsTxt').textContent='Showing only new activity';$('#newsBtn').textContent='Show everything';return}
+  if(!np&&!uc){N.hidden=true;return}
+  N.hidden=false;
+  $('#newsTxt').textContent=[np?`${np} new post${np>1?'s':''}`:'',uc?`${uc} new comment${uc>1?'s':''}${up>1?` on ${up} posts`:''}`:''].filter(Boolean).join(' · ');
+  $('#newsBtn').textContent='Show only new';
+}
 let comments=[],cSeq=0,reacts={},mineR=new Set(),feedDirty=false;const openThreads=new Set(),drafts=new Map();
 async function loadSocial(full){
   try{
@@ -394,12 +426,12 @@ async function loadSocial(full){
   }catch(e){}
 }
 function socialHtml(l){
-  const rx=reacts[l.id]||{},cs=comments.filter(c=>c.log_id===l.id),isOpen=openThreads.has(l.id);
+  const rx=reacts[l.id]||{},cs=comments.filter(c=>c.log_id===l.id),isOpen=openThreads.has(l.id),un=isOpen?0:unreadC(l).length;
   const bar=EMO.map(e=>{const n=rx[e]||0,on=mineR.has(l.id+'|'+e);return `<button class="rx${on?' on':''}" data-react="${esc(l.id)}" data-emo="${e}" aria-pressed="${on}">${e}${n?` <span>${n}</span>`:''}</button>`}).join('');
-  let h=`<div class="social"><div class="reacts">${bar}</div><button class="thr" data-thread="${esc(l.id)}">${cs.length?`Comments (${cs.length})`:'Add a comment'}${isOpen?' ▴':''}</button>`;
+  let h=`<div class="social"><div class="reacts">${bar}</div><button class="thr" data-thread="${esc(l.id)}">${cs.length?`Comments (${cs.length})`:'Add a comment'}${un?` <span class="newtag">${un} new</span>`:''}${isOpen?' ▴':''}</button>`;
   if(isOpen){
     h+=`<div class="cmts">${cs.map(c=>{const p=players.find(x=>x.id===c.player_id),fam=p&&p.team_id?tName(p.team_id):'',mine=me&&c.player_id===me.player_id;
-      return `<div class="cm"><b>${esc(p?p.nickname:'A former player')}</b>${fam?` <span class="meta">(${esc(fam)})</span>`:''} ${esc(c.body)} <span class="meta">· ${esc(when(c.at))}</span>${mine||isAdmin()?` <button class="del" data-cdel="${esc(c.id)}">${pending==='c:'+c.id?'Tap again to delete':'Delete'}</button>`:''}</div>`}).join('')}</div>`;
+      return `<div class="cm${hiC.has(c.id)||(c.seq>(readC[l.id]||0)&&!mine)?' cnew':''}"><b>${esc(p?p.nickname:'A former player')}</b>${fam?` <span class="meta">(${esc(fam)})</span>`:''} ${esc(c.body)} <span class="meta">· ${esc(when(c.at))}</span>${mine||isAdmin()?` <button class="del" data-cdel="${esc(c.id)}">${pending==='c:'+c.id?'Tap again to delete':'Delete'}</button>`:''}</div>`}).join('')}</div>`;
     h+=token&&myTeam()?`<div class="cform"><input data-cin="${esc(l.id)}" maxlength="200" placeholder="Add a comment" aria-label="Add a comment" enterkeyhint="send"><button class="btn small" data-csend="${esc(l.id)}">Post</button></div>`:`<p class="note">Join your family to comment.</p>`;
   }
   return h+'</div>';
@@ -491,15 +523,19 @@ function renderFeed(){
   const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('[data-cin]')){feedDirty=true;return}
   feedDirty=false;
   if(!logs.length){$('#feed').innerHTML='<div class="empty">No points logged yet. The first steal goes here.</div>';return}
-  const shown=logs.slice(0,showN);
+  initSeen();renderNews();
+  const shown=onlyNew?logs.filter(l=>onlyNewIds.has(l.id)||unreadC(l).length||isNewPost(l)):logs.slice(0,showN);
+  if(onlyNew&&!shown.length){$('#feed').innerHTML='<div class="empty">You\'re all caught up.</div>';return}
   $('#feed').innerHTML=shown.map(l=>{
     let [title,b,cls]=label(l);if(l.voided&&l.type!=='start'){b='0 · points voided';cls='zero'}else if(l.sameDay){b='0 · same day as steal';cls='zero'}
     const th=thumbs.get(l.id),mayDel=isAdmin()||(me&&l.player_id===me.player_id);
     const canAdd=isAdmin()||(myTeam()&&(l.team_id===myTeam()||l.raider_id===myTeam()));
     const pic=l.photo===false?`<div class="nophoto"><span>No photo yet</span>${canAdd?`<button class="btn small" data-addphoto="${esc(l.id)}">${addingPhoto===l.id?'Uploading…':'Add photo'}</button>`:''}</div>`:th?`<button class="phbtn" data-full="${esc(l.id)}" aria-label="Open full photo"><img alt="Proof photo" src="${esc(th)}"></button>`:th===''?`<button class="phbtn tap" data-full="${esc(l.id)}">Tap to view photo</button>`:`<span>Loading photo…</span>`;
-    return `<article class="post"><div class="ph">${pic}</div><div class="pb"><div class="pt">${title}<span class="badge ${cls}">${esc(b)}</span></div>${l.note?`<div>${esc(l.note)}</div>`:''}<div class="meta">${esc(when(l.at))} · posted by ${esc(nick(l.player_id))}</div>${mayDel?`<button class="del" data-del="${esc(l.id)}">${pending===l.id?'Tap again to delete':'Delete'}</button>`:''}${isAdmin()&&l.type!=='start'?` <button class="del" data-void="${esc(l.id)}">${l.voided?'Restore points':pending==='v:'+l.id?'Tap again to void points':'Void points'}</button>`:''}${socialHtml(l)}</div></article>`;
-  }).join('')+(logs.length>showN?`<div style="grid-column:1/-1;text-align:center"><button class="btn ghost" id="moreBtn">Show ${Math.min(10,logs.length-showN)} more</button></div>`:'');
+    return `<article class="post${isNewPost(l)?' isnew':''}" data-id="${esc(l.id)}"><div class="ph">${pic}</div><div class="pb"><div class="pt">${isNewPost(l)?'<span class="newtag">New</span> ':''}${title}<span class="badge ${cls}">${esc(b)}</span></div>${l.note?`<div>${esc(l.note)}</div>`:''}<div class="meta">${esc(when(l.at))} · posted by ${esc(nick(l.player_id))}</div>${mayDel?`<button class="del" data-del="${esc(l.id)}">${pending===l.id?'Tap again to delete':'Delete'}</button>`:''}${isAdmin()&&l.type!=='start'?` <button class="del" data-void="${esc(l.id)}">${l.voided?'Restore points':pending==='v:'+l.id?'Tap again to void points':'Void points'}</button>`:''}${socialHtml(l)}</div></article>`;
+  }).join('')+(!onlyNew&&logs.length>showN?`<div style="grid-column:1/-1;text-align:center"><button class="btn ghost" id="moreBtn">Show ${Math.min(10,logs.length-showN)} more</button></div>`:'');
   document.querySelectorAll('[data-cin]').forEach(i=>{const d=drafts.get(i.dataset.cin);if(d)i.value=d});
+  if(io)document.querySelectorAll('#feed .post[data-id]').forEach(el=>io.observe(el));
+  for(const id of openThreads)markThreadRead(id);
   loadThumbs(shown.filter(l=>l.photo!==false).map(l=>l.id));
 }
 // thumbnails: phone cache first, then one batched request for the rest
@@ -660,6 +696,11 @@ async function sendComment(id){
   catch(err){banner(err.message)}
   if(inp)inp.disabled=false;feedDirty=false;renderFeed();
 }
+$('#newsBtn').addEventListener('click',()=>{
+  onlyNew=!onlyNew;
+  if(onlyNew){onlyNewIds=new Set(logs.filter(l=>isNewPost(l)||unreadC(l).length).map(l=>l.id));for(const id of onlyNewIds)if(unreadC(logs.find(l=>l.id===id)).length)openThreads.add(id)}
+  renderFeed();$('#newsBar').scrollIntoView({behavior:'smooth',block:'start'});
+});
 $('#addPhotoIn').addEventListener('change',async()=>{
   const f=$('#addPhotoIn').files[0],id=photoFor;$('#addPhotoIn').value='';if(!f||!id)return;
   addingPhoto=id;renderFeed();
