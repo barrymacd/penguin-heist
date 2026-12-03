@@ -265,7 +265,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <div id="plist"></div>
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.20 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.21 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -386,6 +386,7 @@ const dayFmt=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'
 const dayOf=t=>dayFmt.format(new Date(t));
 const when=t=>new Date(t).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const dur=ms=>{const m=Math.max(0,Math.floor(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;return d?`${d}d ${h}h`:h?`${h}h ${mm}m`:`${mm}m`};
+const hrs=ms=>{const m=Math.max(0,Math.floor(ms/60000));return m<60?`${m} min`:`${Math.floor(m/60).toLocaleString('en-US')} hr${m>=120?'s':''}`};
 const mapUrl=a=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a);
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 
@@ -501,7 +502,7 @@ function renderStatus(){
   $('#holderAv').innerHTML=holder?avatar(t?.avatar,52):'';
   $('#holderAddr').innerHTML=t&&t.address?`${esc(t.address)} · <a href="${esc(mapUrl(t.address))}" target="_blank" rel="noopener">Directions</a>`:'';
   fitSign(holder?tName(holder):'Nobody yet');
-  $('#held').textContent=!holder?'Waiting for the starting yard.':startAt==null?'Play starts once the starting yard is set.':`Held for ${dur(Math.min(n,GAME_END)-Math.max(since,startAt))} · since ${when(Math.max(since,startAt))}`;
+  $('#held').textContent=!holder?'Waiting for the starting yard.':startAt==null?'Play starts once the starting yard is set.':`Held for ${hrs(Math.min(n,GAME_END)-Math.max(since,startAt))} · since ${when(Math.max(since,startAt))}`;
   const ph=$('#phase');ph.className='chip';let p;
   if(n<GAME_OPEN)p=`Game starts Nov 30 · in ${dur(GAME_OPEN-n)}`;
   else if(startAt==null&&n<GAME_END)p='Waiting for the starting yard · no steals yet';
@@ -526,7 +527,7 @@ function renderBoard(){
   const {s}=compute();
   if(!teams.length){$('#board').innerHTML='<div class="empty">No families yet. The first family to register starts the list.</div>';return}
   const rows=teams.map(t=>({t,...s[t.id]})).sort((a,b)=>b.pts-a.pts||b.steals-a.steals||b.hold-a.hold);
-  $('#board').innerHTML=rows.map((r,i)=>`<div class="row${i===0&&r.pts>0?' first':''}" data-team="${esc(r.t.id)}" role="button" tabindex="0" aria-label="Points over time for ${esc(r.t.name)}"><div class="rank">${i+1}</div><div><div class="tn">${avatar(r.t.avatar,36)}${esc(r.t.name)}</div><div class="stats">${r.steals} steals · ${r.daily} yard pics · ${r.catches} catches · caught ${r.caught}× · held ${dur(r.hold)}</div></div><div class="pts">${r.pts}<small>pts</small></div></div>`).join('');
+  $('#board').innerHTML=rows.map((r,i)=>`<div class="row${i===0&&r.pts>0?' first':''}" data-team="${esc(r.t.id)}" role="button" tabindex="0" aria-label="Points over time for ${esc(r.t.name)}"><div class="rank">${i+1}</div><div><div class="tn">${avatar(r.t.avatar,36)}${esc(r.t.name)}</div><div class="stats">${r.steals} steals · ${r.daily} yard pics · ${r.catches} catches · caught ${r.caught}× · held ${hrs(r.hold)}</div></div><div class="pts">${r.pts}<small>pts</small></div></div>`).join('');
 }
 function label(l){
   if(l.type==='steal')return [`${esc(tName(l.team_id))} stole the penguin`,`+${PTS.steal}`,'plus'];
