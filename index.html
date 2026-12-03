@@ -18,6 +18,8 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Penguin Heist">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -265,7 +267,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <div id="plist"></div>
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.21 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.22 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -347,6 +349,20 @@ label.f{display:grid;gap:6px;font-weight:700}
   <div class="sheet" style="justify-items:center"><p class="note" id="fullNote"></p><img id="fullImg" alt="Full proof photo" hidden style="max-width:100%;max-height:70vh;border-radius:14px"><button class="btn ghost" type="button" data-close>Close</button></div>
 </div>
 
+<div class="ov" id="ovHome" role="dialog" aria-modal="true" aria-labelledby="homeTitle">
+  <div class="sheet">
+    <h2 id="homeTitle" style="margin:0">Add to Home Screen</h2>
+    <p class="note" style="font-size:16px;color:var(--ink)">This puts the game on your Home Screen already signed in, so you won't have to rejoin your family.</p>
+    <ol style="margin:0;padding-left:22px;display:grid;gap:6px;font-size:16px">
+      <li>In Safari, tap the <b>Share</b> button (the square with an arrow).</li>
+      <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+      <li>Tap <b>Add</b>, then come back here and tap <b>Done</b>.</li>
+    </ol>
+    <p class="note">Until you tap Done, this page's link includes your sign-in, so don't copy or share it in the meantime.</p>
+    <div class="fbtns"><button class="btn" type="button" id="homeDone">Done</button></div>
+  </div>
+</div>
+
 <div class="ov" id="ovOwner" role="dialog" aria-modal="true" aria-labelledby="ownTitle">
   <form class="sheet" id="ownerForm">
     <h2 id="ownTitle" style="margin:0">Game owner</h2>
@@ -397,6 +413,9 @@ async function rpc(fn,args){
   return j;
 }
 
+const standalone=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+{const h=new URLSearchParams(location.hash.slice(1)),hg=h.get('g'),ht=h.get('t');
+ if(hg){store.set('ph-game',hg);if(ht)store.set('ph-token',ht);if(standalone)history.replaceState(null,'',location.pathname+location.search)}}
 let game=store.get('ph-game'),token=store.get('ph-token'),admin=store.get('ph-admin');
 let teams=[],players=[],logs=[],me=null,pending=null,editing=null,picked=null,skew=0;
 const thumbs=new Map();let showN=10,maxSeq=0,syncing=false;
@@ -806,6 +825,16 @@ async function loadUsage(){
   }catch(err){B.textContent=err.message}
 }
 $('#usageBtn').addEventListener('click',loadUsage);
+const plainUrl=()=>history.replaceState(null,'',location.pathname+location.search);
+if(standalone)$('#homeOpen').hidden=true;
+$('#homeOpen').addEventListener('click',()=>{
+  if(!game){banner('Enter the game password first.');return}
+  const q=new URLSearchParams({g:game});if(token)q.set('t',token);
+  history.replaceState(null,'',location.pathname+location.search+'#'+q.toString());open('#ovHome');
+});
+$('#homeDone').addEventListener('click',()=>{plainUrl();closeAll()});
+$('#ovHome').addEventListener('click',e=>{if(e.target.id==='ovHome')plainUrl()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&location.hash.includes('g='))plainUrl()});
 $('#ownerOpen').addEventListener('click',()=>open('#ovOwner'));
 $('#ownerForm').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#ownPw').value.trim();
   try{const ok=await rpc('check_admin',{p_game:game,p_admin:pw});if(!ok){$('#oErr').textContent='Wrong owner password.';return}
