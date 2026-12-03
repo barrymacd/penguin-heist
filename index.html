@@ -117,6 +117,9 @@ label.f{display:grid;gap:6px;font-weight:700}
 @media(max-width:480px){.two{grid-template-columns:1fr}.row{grid-template-columns:28px minmax(0,1fr) auto;padding:10px 12px;gap:8px}.pts{font-size:24px}.prow{grid-template-columns:1fr 1fr}.prow span{grid-column:1/-1}}
 
 [hidden]{display:none!important}
+#board .row{cursor:pointer}#board .row:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--card);color:var(--soft);border-radius:99px;padding:5px 11px;font:700 13px Nunito;cursor:pointer;min-height:36px}
+.chip.on{color:var(--ink);border-color:var(--ink)}.cdot{width:10px;height:10px;border-radius:50%;flex:none}.chip:not(.on) .cdot{opacity:.45}
 .news{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--redbg);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-weight:800}
 .newtag{display:inline-block;background:var(--red);color:#fff;border-radius:6px;padding:1px 7px;font:800 12px Nunito;vertical-align:2px}
 .post.isnew{border:2px solid var(--red)}
@@ -218,6 +221,7 @@ label.f{display:grid;gap:6px;font-weight:700}
 
 <section class="band"><div class="wrap">
   <h2>Leaderboard</h2>
+  <p class="note" style="margin:-6px 0 12px">Tap a family to see their points over time.</p>
   <div class="board" id="board"><div class="empty">Loading families…</div></div>
 </div></section>
 
@@ -261,7 +265,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <div id="plist"></div>
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.19 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.20 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -327,6 +331,16 @@ label.f{display:grid;gap:6px;font-weight:700}
     <p class="err" id="eErr"></p>
     <div class="fbtns"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-close>Cancel</button></div>
   </form>
+</div>
+
+<div class="ov" id="ovChart" role="dialog" aria-modal="true" aria-labelledby="chartTitle">
+  <div class="sheet">
+    <h2 id="chartTitle" style="margin:0">Points over time</h2>
+    <div id="chartChips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    <div style="position:relative;width:100%;height:300px"><canvas id="ptsChart" role="img" aria-label="Running points per family, with a dot at each steal, yard photo and bust"></canvas></div>
+    <p class="note" id="chartNote">Each dot is one post. Tap a dot to see what happened.</p>
+    <div class="fbtns"><button class="btn ghost" type="button" data-close>Close</button></div>
+  </div>
 </div>
 
 <div class="ov" id="ovPhoto" role="dialog" aria-modal="true" aria-label="Full photo">
@@ -449,20 +463,21 @@ const now=()=>Date.now()+skew;
 
 function unlockAt(t){const [y,m,d]=dayOf(t).split('-').map(Number);return Date.UTC(y,m-1,d+2,6)}
 function compute(){
-  const s={};teams.forEach(t=>s[t.id]={pts:0,steals:0,daily:0,catches:0,caught:0,hold:0});
+  const s={},ev={};teams.forEach(t=>{s[t.id]={pts:0,steals:0,daily:0,catches:0,caught:0,hold:0};ev[t.id]=[]});
+  const mark=(id,k,l)=>{if(s[id])ev[id].push({x:l.at,y:s[id].pts,k})};
   const asc=[...logs].sort((a,b)=>a.seq-b.seq),end=Math.min(now(),GAME_END);
   let holder=null,since=0,lock=null,acq=null;
   const first=asc.find(l=>l.type==='start'),startAt=first?Math.max(first.at,GAME_OPEN):null;
   const addHold=(team,a,b)=>{if(startAt==null||!s[team])return;const x=Math.max(a,startAt),y=Math.min(b,end);if(y>x)s[team].hold+=y-x};
   for(const l of asc){
     const S=l.voided?null:s[l.team_id],R=l.voided?null:s[l.raider_id];
-    if(l.type==='steal'&&S){S.pts+=PTS.steal;S.steals++}
-    if(l.type==='daily'){l.sameDay=l.seq>SAMEDAY_FROM_SEQ&&acq==='steal'&&l.team_id===holder&&dayOf(l.at)===dayOf(since);if(S&&!l.sameDay){S.pts+=PTS.daily;S.daily++}}
-    if(l.type==='caught'){if(S)S.catches++;if(R){R.pts+=PTS.raider;R.caught++}}
+    if(l.type==='steal'&&S){S.pts+=PTS.steal;S.steals++;mark(l.team_id,'steal',l)}
+    if(l.type==='daily'){l.sameDay=l.seq>SAMEDAY_FROM_SEQ&&acq==='steal'&&l.team_id===holder&&dayOf(l.at)===dayOf(since);if(S&&!l.sameDay){S.pts+=PTS.daily;S.daily++;mark(l.team_id,'yard photo',l)}}
+    if(l.type==='caught'){if(S)S.catches++;if(R){R.pts+=PTS.raider;R.caught++;mark(l.raider_id,'caught',l)}}
     if(l.type==='steal'||l.type==='start'){if(holder)addHold(holder,since,l.at);lock=(l.type==='steal'&&holder&&holder!==l.team_id)?{victim:holder,thief:l.team_id,until:unlockAt(l.at)}:null;holder=l.team_id;since=l.at;acq=l.type}
   }
   if(holder)addHold(holder,since,end);
-  return {s,holder,since,lock,startAt,acq};
+  return {s,holder,since,lock,startAt,acq,ev};
 }
 
 function fitSign(name){
@@ -511,7 +526,7 @@ function renderBoard(){
   const {s}=compute();
   if(!teams.length){$('#board').innerHTML='<div class="empty">No families yet. The first family to register starts the list.</div>';return}
   const rows=teams.map(t=>({t,...s[t.id]})).sort((a,b)=>b.pts-a.pts||b.steals-a.steals||b.hold-a.hold);
-  $('#board').innerHTML=rows.map((r,i)=>`<div class="row${i===0&&r.pts>0?' first':''}"><div class="rank">${i+1}</div><div><div class="tn">${avatar(r.t.avatar,36)}${esc(r.t.name)}</div><div class="stats">${r.steals} steals · ${r.daily} yard pics · ${r.catches} catches · caught ${r.caught}× · held ${dur(r.hold)}</div></div><div class="pts">${r.pts}<small>pts</small></div></div>`).join('');
+  $('#board').innerHTML=rows.map((r,i)=>`<div class="row${i===0&&r.pts>0?' first':''}" data-team="${esc(r.t.id)}" role="button" tabindex="0" aria-label="Points over time for ${esc(r.t.name)}"><div class="rank">${i+1}</div><div><div class="tn">${avatar(r.t.avatar,36)}${esc(r.t.name)}</div><div class="stats">${r.steals} steals · ${r.daily} yard pics · ${r.catches} catches · caught ${r.caught}× · held ${dur(r.hold)}</div></div><div class="pts">${r.pts}<small>pts</small></div></div>`).join('');
 }
 function label(l){
   if(l.type==='steal')return [`${esc(tName(l.team_id))} stole the penguin`,`+${PTS.steal}`,'plus'];
@@ -568,7 +583,35 @@ function renderFams(){
   for(const id of ['team','other']){const el=$('#'+id),v=el.value;el.innerHTML=opts;if(v&&tById(v))el.value=v}
   if(mt&&!$('#team').dataset.touched)$('#team').value=mt;
 }
-function render(){renderStatus();renderBoard();renderFeed();renderFams()}
+const SERIES=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
+const teamColor=id=>SERIES[Math.max(0,teams.findIndex(t=>t.id===id))%SERIES.length];
+let chartObj=null,chartVis=new Set();
+function loadChartLib(){if(window.Chart)return Promise.resolve();return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function openChart(id){
+  chartVis=new Set([id]);open('#ovChart');renderChartChips();
+  try{await loadChartLib();drawChart(true)}catch(e){$('#chartNote').textContent="Couldn't load the chart. Check your connection and try again."}
+}
+function renderChartChips(){
+  $('#chartChips').innerHTML=teams.map(t=>{const on=chartVis.has(t.id);return `<button type="button" class="chip${on?' on':''}" data-chart-team="${esc(t.id)}" aria-pressed="${on}"><span class="cdot" style="background:${teamColor(t.id)}"></span>${esc(t.name)}</button>`}).join('');
+}
+function drawChart(animate){
+  if(!window.Chart||!$('#ovChart').classList.contains('on'))return;
+  const {ev}=compute(),DAY=86400000,n=now(),endAt=Math.min(n,GAME_END);
+  const todayMid=GAME_OPEN+Math.floor((Math.max(n,GAME_OPEN)-GAME_OPEN)/DAY)*DAY,MAX=Math.min(GAME_END,todayMid+2*DAY);
+  const dark=matchMedia('(prefers-color-scheme: dark)').matches,grid=dark?'#303030':'#e7e7e7',ink=dark?'#9c9c9c':'#666666',ring=dark?'#182740':'#ffffff';
+  const fD=new Intl.DateTimeFormat('en-US',{timeZone:TZ,month:'short',day:'numeric'}),fT=new Intl.DateTimeFormat('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  const sets=teams.map(t=>{const e=(ev[t.id]||[]).filter(p=>p.x>=GAME_OPEN);const pts=[{x:GAME_OPEN,y:0,k:null},...e];pts.push({x:endAt,y:pts[pts.length-1].y,k:null});const c=teamColor(t.id);
+    return{label:t.name,data:pts,hidden:!chartVis.has(t.id),borderColor:c,backgroundColor:c,cubicInterpolationMode:'monotone',borderWidth:2,pointStyle:'circle',pointBorderColor:ring,pointBorderWidth:1.5,pointRadius:pts.map(p=>p.k?4:0),pointHoverRadius:pts.map(p=>p.k?6:0),pointHitRadius:pts.map(p=>p.k?10:0)}});
+  if(chartObj)chartObj.destroy();
+  chartObj=new Chart($('#ptsChart'),{type:'line',data:{datasets:sets},options:{animation:animate?undefined:false,responsive:true,maintainAspectRatio:false,parsing:{xAxisKey:'x',yAxisKey:'y'},interaction:{mode:'nearest',intersect:true},
+    plugins:{legend:{display:false},tooltip:{filter:c=>!!c.raw.k,callbacks:{title:c=>c.length?fT.format(c[0].raw.x):'',label:c=>' '+c.dataset.label+': '+c.raw.k+' → '+c.raw.y+' pts'}}},
+    scales:{x:{type:'linear',min:GAME_OPEN,max:MAX,grid:{color:grid,drawTicks:false},ticks:{color:ink,stepSize:DAY,maxRotation:0,autoSkip:true,callback:v=>v>=MAX-1?'':fD.format(v)}},y:{grace:1,grid:{color:grid},ticks:{color:ink,precision:0},suggestedMin:-4,suggestedMax:8}}}});
+}
+$('#board').addEventListener('click',e=>{const r=e.target.closest('[data-team]');if(r)openChart(r.dataset.team)});
+$('#board').addEventListener('keydown',e=>{const r=e.target.closest('[data-team]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openChart(r.dataset.team)}});
+$('#chartChips').addEventListener('click',e=>{const b=e.target.closest('[data-chart-team]');if(!b)return;const id=b.dataset.chartTeam;if(chartVis.has(id))chartVis.delete(id);else chartVis.add(id);renderChartChips();
+  if(chartObj){const i=teams.findIndex(t=>t.id===id);if(i>=0){chartObj.setDatasetVisibility(i,chartVis.has(id));chartObj.update()}}});
+function render(){renderStatus();renderBoard();renderFeed();renderFams();if(chartObj&&$('#ovChart').classList.contains('on')){renderChartChips();drawChart(false)}}
 
 function banner(t){const b=$('#banner');b.textContent=t;b.style.display=t?'block':'none'}
 async function refresh(full){
