@@ -145,6 +145,8 @@ label.f{display:grid;gap:6px;font-weight:700}
 .orn-gag{position:absolute;top:8px;right:8px;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:#fff3cd;color:#8a6100}
 .osec{font-weight:800;color:var(--soft);margin:18px 2px 10px;font-size:14px}
 .updrow{display:flex;justify-content:center;margin:22px 0 4px}
+.ruling{margin:6px 0 4px;padding:8px 11px;border-radius:12px;background:#fff6dc;border:1px solid #f1d27a;color:#6b4e00;font-size:14.5px;line-height:1.35;font-weight:700}
+.rulenew{display:inline-block;justify-self:start;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;background:#fdecee;color:#b21e30}
 
 [hidden]{display:none!important}
 #board .row{cursor:pointer}#board .row:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -290,6 +292,7 @@ label.f{display:grid;gap:6px;font-weight:700}
       <li>Either family can report a bust, but only the first report counts.</li></ul></div>
     <div class="rule"><h3>Display and timing</h3><ul>
       <li>Front yard, displayed prominently, plugged in, inflated and lit. <b>No significant staking or method of locking the penguin up is allowed. (Respect the spirit of the game)</b></li>
+      <li><b>Back on display within 1 hour.</b> After a steal, the penguin has to be set up in your yard within 1 hour. If it isn't, the steal points are forfeited.</li>
       <li>Steals are open 24/7 unless stated below.</li>
       <li>No steal-backs: if your penguin gets stolen, you can't take it back from that family on the steal date or the next date. Stolen on the 5th means you can steal it back starting 12:00am on the 7th. If another family steals it first, you're free to go after them.</li>
       <li>Christmas freeze: no stealing from 10pm Christmas Eve to 6am Dec 26.</li>
@@ -308,7 +311,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
   <div class="updrow"><button type="button" class="btn small ghost" id="updBtn">Check for updates</button></div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.28 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.29 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -391,6 +394,15 @@ label.f{display:grid;gap:6px;font-weight:700}
   <div class="sheet" style="justify-items:center"><p class="note" id="fullNote"></p><img id="fullImg" alt="Full proof photo" hidden style="max-width:100%;max-height:70vh;border-radius:14px"><button class="btn ghost" type="button" data-close>Close</button></div>
 </div>
 
+<div class="ov" id="ovRule" role="dialog" aria-modal="true" aria-labelledby="ruleTitle">
+  <div class="sheet">
+    <div class="rulenew">Rule change · Dec 4</div>
+    <h2 id="ruleTitle" style="margin:0">Back on display within 1 hour</h2>
+    <p style="font-size:17px;margin:0;line-height:1.45">After a steal, the penguin has to be set up in your yard within <b>1 hour</b>. If it isn't, the steal points are forfeited.</p>
+    <p class="note" style="margin:0">You'll find it in the Rules under Display and timing.</p>
+    <button class="btn" type="button" id="ruleOk">Got it</button>
+  </div>
+</div>
 <div class="ov" id="ovHome" role="dialog" aria-modal="true" aria-labelledby="homeTitle">
   <div class="sheet">
     <h2 id="homeTitle" style="margin:0">Add to Home Screen</h2>
@@ -535,6 +547,7 @@ function compute(){
     const S=l.voided?null:s[l.team_id],R=l.voided?null:s[l.raider_id];
     if(l.type==='steal'&&S){S.pts+=PTS.steal;S.steals++;mark(l.team_id,'steal',l)}
     if(l.type==='daily'){l.sameDay=l.seq>SAMEDAY_FROM_SEQ&&acq==='steal'&&l.team_id===holder&&dayOf(l.at)===dayOf(since);if(S&&!l.sameDay){S.pts+=PTS.daily;S.daily++;mark(l.team_id,'yard photo',l)}}
+    if(l.type==='award'&&S){S.pts+=(+l.points||0);mark(l.team_id,'owner ruling',l)}
     if(l.type==='caught'){if(S)S.catches++;if(R){R.pts+=PTS.raider;R.caught++;mark(l.raider_id,'caught',l)}}
     if(l.type==='steal'||l.type==='start'){if(holder)addHold(holder,since,l.at);lock=(l.type==='steal'&&holder&&holder!==l.team_id)?{victim:holder,thief:l.team_id,until:unlockAt(l.at)}:null;holder=l.team_id;since=l.at;acq=l.type}
   }
@@ -593,6 +606,7 @@ function renderBoard(){
 function label(l){
   if(l.type==='steal')return [`${esc(tName(l.team_id))} stole the penguin`,`+${PTS.steal}`,'plus'];
   if(l.type==='daily')return [`${esc(tName(l.team_id))} yard photo`,`+${PTS.daily}`,'plus'];
+  if(l.type==='award'){const p=+l.points||0;return [`${esc(tName(l.team_id))} · owner ruling`,`${p>=0?'+':''}${p}`,p>=0?'plus':'minus']}
   if(l.type==='start'){const n=tName(l.team_id);return [`It starts in ${esc(n)}${/s$/i.test(n)?"'":"'s"} yard`,'0','zero']}
   return [`${esc(tName(l.raider_id))} caught by ${esc(tName(l.team_id))}`,`${PTS.raider}`,'minus'];
 }
@@ -609,7 +623,7 @@ function renderFeed(){
     const th=thumbs.get(l.id),mayDel=isAdmin()||(me&&l.player_id===me.player_id);
     const canAdd=isAdmin()||(myTeam()&&(l.team_id===myTeam()||l.raider_id===myTeam()));
     const pic=l.photo===false?`<div class="nophoto"><span>No photo yet</span>${canAdd?`<button class="btn small" data-addphoto="${esc(l.id)}">${addingPhoto===l.id?'Uploading…':'Add photo'}</button>`:''}</div>`:th?`<button class="phbtn" data-full="${esc(l.id)}" aria-label="Open full photo"><img alt="Proof photo" src="${esc(th)}"></button>`:th===''?`<button class="phbtn tap" data-full="${esc(l.id)}">Tap to view photo</button>`:`<span>Loading photo…</span>`;
-    return `<article class="post${isNewPost(l)?' isnew':''}" data-id="${esc(l.id)}"><div class="ph">${pic}</div><div class="pb"><div class="pt">${isNewPost(l)?'<span class="newtag">New</span> ':''}${title}<span class="badge ${cls}">${esc(b)}</span></div>${l.note?`<div>${esc(l.note)}</div>`:''}<div class="meta">${esc(when(l.at))} · posted by ${esc(nick(l.player_id))}</div>${mayDel?`<button class="del" data-del="${esc(l.id)}">${pending===l.id?'Tap again to delete':'Delete'}</button>`:''}${isAdmin()&&l.type!=='start'?` <button class="del" data-void="${esc(l.id)}">${l.voided?'Restore points':pending==='v:'+l.id?'Tap again to void points':'Void points'}</button>`:''}${socialHtml(l)}</div></article>`;
+    return `<article class="post${isNewPost(l)?' isnew':''}" data-id="${esc(l.id)}"><div class="ph">${pic}</div><div class="pb"><div class="pt">${isNewPost(l)?'<span class="newtag">New</span> ':''}${title}<span class="badge ${cls}">${esc(b)}</span></div>${l.ruling?`<div class="ruling">${esc(l.ruling)}</div>`:''}${l.note?`<div>${esc(l.note)}</div>`:''}<div class="meta">${esc(when(l.at))} · posted by ${esc(nick(l.player_id))}</div>${mayDel?`<button class="del" data-del="${esc(l.id)}">${pending===l.id?'Tap again to delete':'Delete'}</button>`:''}${isAdmin()&&l.type!=='start'?` <button class="del" data-void="${esc(l.id)}">${l.voided?'Restore points':pending==='v:'+l.id?'Tap again to void points':'Void points'}</button>`:''}${socialHtml(l)}</div></article>`;
   }).join('')+(!onlyNew&&logs.length>showN?`<div style="grid-column:1/-1;text-align:center"><button class="btn ghost" id="moreBtn">Show ${Math.min(10,logs.length-showN)} more</button></div>`:'');
   document.querySelectorAll('[data-cin]').forEach(i=>{const d=drafts.get(i.dataset.cin);if(d)i.value=d});
   if(io)document.querySelectorAll('#feed .post[data-id]').forEach(el=>io.observe(el));
@@ -821,7 +835,7 @@ const ORN_SHAPE={round:['M37 22a28 28 0 1 1 -0.01 0Z',49],tear:['M37 20C52 34 64
  bell:['M37 20c13 0 19 10 20 22l2 22c1 6 5 8 7 10H8c2-2 6-4 7-10l2-22C18 30 24 20 37 20Z',47],
  star:['M37 18l8.6 17.8 19.4 2.6-14.2 13.4 3.6 19.2L37 61.6 19.6 71l3.6-19.2L9 38.4l19.4-2.6Z',48],
  diamond:['M37 18L63 50 37 82 11 50Z',50],coal:['M20 34c6-10 26-12 36-4 9 7 11 22 6 33-6 12-28 16-40 8-11-7-10-26-2-37Z',51]};
-let boardView='board';const APP_VER='v2.28';
+let boardView='board';const APP_VER='v2.29';
 const ornHr=t=>+new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}).format(new Date(t))%24;
 const ornGap=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?` ${m%60} min`:''}`};
 function computeOrns(){
@@ -887,7 +901,10 @@ $('#updBtn').addEventListener('click',async()=>{const b=$('#updBtn');b.disabled=
     banner(`You're on the newest version (${APP_VER}).`)}catch(e){location.reload();return}
   b.disabled=false;b.textContent='Check for updates'});
 setBoardView(boardView);
-function render(){renderStatus();refreshMap();if(boardView==='orns')renderOrns();renderBoard();renderFeed();renderFams();if(chartObj&&$('#ovChart').classList.contains('on')){renderChartChips();drawChart(false)}}
+const RULE_ID='2026-12-04-display';
+function maybeRuleNotice(){try{if(!game||store.get('ph-rule')===RULE_ID||document.querySelector('.ov.on'))return;$('#ovRule').classList.add('on')}catch(e){}}
+$('#ruleOk').addEventListener('click',()=>{store.set('ph-rule',RULE_ID);$('#ovRule').classList.remove('on')});
+function render(){renderStatus();refreshMap();setTimeout(maybeRuleNotice,400);if(boardView==='orns')renderOrns();renderBoard();renderFeed();renderFams();if(chartObj&&$('#ovChart').classList.contains('on')){renderChartChips();drawChart(false)}}
 
 function banner(t){const b=$('#banner');b.textContent=t;b.style.display=t?'block':'none'}
 async function refresh(full){
