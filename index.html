@@ -130,6 +130,20 @@ label.f{display:grid;gap:6px;font-weight:700}
 .mapCtl{position:absolute;right:7px;bottom:7px;display:flex;gap:5px;z-index:2}
 .mapCtl button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(27,34,48,.14);background:rgba(255,255,255,.92);color:#1b2230;font:700 15px/1 system-ui,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer}
 .mapInfo{position:absolute;left:92px;right:8px;top:10px;z-index:2;background:rgba(255,255,255,.95);border:1px solid rgba(27,34,48,.1);border-radius:12px;padding:6px 10px;font-size:12.5px;line-height:1.35;color:#1b2230}
+.bvseg{display:flex;background:light-dark(#eef1f6,#1d2d4a);border-radius:999px;padding:4px;margin:0 0 14px;max-width:420px}
+.bvseg button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px 0;font:800 14px/1 Nunito,system-ui,sans-serif;color:var(--soft);cursor:pointer}
+.bvseg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.orn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.orn{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 10px 14px;text-align:center}
+.orn.open{background:transparent;border-style:dashed}
+.orn .thr{width:1px;height:14px;background:var(--line);margin:0 auto}
+.orn svg.bb{display:block;width:80px;height:91px;margin:0 auto 4px}
+.orn-t{font-weight:800;font-size:15px;line-height:1.25}
+.orn-d{font-size:12.5px;color:var(--soft);line-height:1.3;min-height:33px;margin-top:2px}
+.orn-h{font-weight:800;font-size:14px;margin-top:6px;line-height:1.25}
+.orn-s{font-size:12.5px;color:var(--soft)}
+.orn-gag{position:absolute;top:8px;right:8px;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:#fff3cd;color:#8a6100}
+.osec{font-weight:800;color:var(--soft);margin:18px 2px 10px;font-size:14px}
 
 [hidden]{display:none!important}
 #board .row{cursor:pointer}#board .row:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -245,9 +259,11 @@ label.f{display:grid;gap:6px;font-weight:700}
 </div></section>
 
 <section class="band"><div class="wrap">
-  <h2>Leaderboard</h2>
-  <p class="note" style="margin:-6px 0 12px">Tap a family to see their points over time.</p>
+  <h2>Standings</h2>
+  <div class="bvseg" role="group" aria-label="Choose a view"><button type="button" data-bv="board" class="on" aria-pressed="true">Leaderboard</button><button type="button" data-bv="orns" aria-pressed="false">Ornaments</button></div>
+  <p class="note" id="boardNote" style="margin:-4px 0 12px">Tap a family to see their points over time.</p>
   <div class="board" id="board"><div class="empty">Loading families…</div></div>
+  <div id="ornWrap" hidden><div class="orn-grid" id="ornHeld"></div><p class="osec" id="ornOpenLbl">Still up for grabs</p><div class="orn-grid" id="ornOpen"></div></div>
 </div></section>
 
 <section class="band alt"><div class="wrap">
@@ -290,7 +306,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <div id="plist"></div>
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.24 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.25 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -779,7 +795,92 @@ function refreshMap(){if(!mapOn||mapTimers.length)return;const {moves,holder}=ma
   svg.addEventListener('wheel',e=>{if(!mapVB)return;e.preventDefault();const [wx,wy]=toW(e.clientX,e.clientY);mapZoom(e.deltaY>0?1.12:0.89,wx,wy)},{passive:false});
   svg.addEventListener('click',()=>{if(!mapMoved)mapSay('')});
 })();
-function render(){renderStatus();refreshMap();renderBoard();renderFeed();renderFams();if(chartObj&&$('#ovChart').classList.contains('on')){renderChartChips();drawChart(false)}}
+/* ---------- ornaments view ---------- */
+const ORN_ICONS={"flame": "<path d=\"M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235\" />", "lock": "<path d=\"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6\" /> <path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0\" /> <path d=\"M8 11v-4a4 4 0 1 1 8 0v4\" />", "hourglass": "<path d=\"M6.5 7h11\" /> <path d=\"M6.5 17h11\" /> <path d=\"M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1\" /> <path d=\"M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1\" />", "moon": "<path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008\" />", "sun": "<path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" /> <path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\" />", "eye": "<path d=\"M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /> <path d=\"M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6\" />", "world": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /> <path d=\"M3.6 9h16.8\" /> <path d=\"M3.6 15h16.8\" /> <path d=\"M11.5 3a17 17 0 0 0 0 18\" /> <path d=\"M12.5 3a17 17 0 0 1 0 18\" />", "ghost": "<path d=\"M5 11a7 7 0 0 1 14 0v7a1.78 1.78 0 0 1 -3.1 1.4a1.65 1.65 0 0 0 -2.6 0a1.65 1.65 0 0 1 -2.6 0a1.65 1.65 0 0 0 -2.6 0a1.78 1.78 0 0 1 -3.1 -1.4v-7\" /> <path d=\"M10 10l.01 0\" /> <path d=\"M14 10l.01 0\" /> <path d=\"M10 14a3.5 3.5 0 0 0 4 0\" />", "refresh": "<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\" /> <path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\" />", "flag": "<path d=\"M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9\" /> <path d=\"M5 21v-7\" />", "camera": "<path d=\"M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2\" /> <path d=\"M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" />", "speakerphone": "<path d=\"M18 8a3 3 0 0 1 0 6\" /> <path d=\"M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5\" /> <path d=\"M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8\" />", "mood-sad": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /> <path d=\"M9 10l.01 0\" /> <path d=\"M15 10l.01 0\" /> <path d=\"M9.5 15.25a3.5 3.5 0 0 1 5 0\" />", "target": "<path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0\" /> <path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" />", "snowflake": "<path d=\"M10 4l2 1l2 -1\" /> <path d=\"M12 2v6.5l3 1.72\" /> <path d=\"M17.928 6.268l.134 2.232l1.866 1.232\" /> <path d=\"M20.66 7l-5.629 3.25l.01 3.458\" /> <path d=\"M19.928 14.268l-1.866 1.232l-.134 2.232\" /> <path d=\"M20.66 17l-5.629 -3.25l-2.99 1.738\" /> <path d=\"M14 20l-2 -1l-2 1\" /> <path d=\"M12 22v-6.5l-3 -1.72\" /> <path d=\"M6.072 17.732l-.134 -2.232l-1.866 -1.232\" /> <path d=\"M3.34 17l5.629 -3.25l-.01 -3.458\" /> <path d=\"M4.072 9.732l1.866 -1.232l.134 -2.232\" /> <path d=\"M3.34 7l5.629 3.25l2.99 -1.738\" />", "gift": "<path d=\"M3 9a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1l0 -2\" /> <path d=\"M12 8l0 13\" /> <path d=\"M19 12v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-7\" /> <path d=\"M7.5 8a2.5 2.5 0 0 1 0 -5a4.8 8 0 0 1 4.5 5a4.8 8 0 0 1 4.5 -5a2.5 2.5 0 0 1 0 5\" />", "box": "<path d=\"M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5\" /> <path d=\"M12 12l8 -4.5\" /> <path d=\"M12 12l0 9\" /> <path d=\"M12 12l-8 -4.5\" />", "alarm": "<path d=\"M5 13a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\" /> <path d=\"M12 10l0 3l2 0\" /> <path d=\"M7 4l-2.75 2\" /> <path d=\"M17 4l2.75 2\" />"};
+const ORN_DEFS=[
+ ['hot','Hot Potato','Quickest steal after the last one','flame','round'],
+ ['grip','Iron Grip','Longest single hold','lock','tear'],
+ ['mara','Marathon','Most total hours holding it','hourglass','bell'],
+ ['mid','Midnight Marauder','Most steals from midnight to 6am','moon','star'],
+ ['day','Broad Daylight','Most steals from 8am to 5pm','sun','round'],
+ ['watch','Night Watch','Most catches','eye','diamond'],
+ ['tour','Grand Tour','Stole from the most different families','world','round'],
+ ['ghost','Ghost','Most steals without ever being caught','ghost','tear'],
+ ['boom','Boomerang','Fastest to get it back after losing it','refresh','diamond'],
+ ['first','First Heist','First steal of the game','flag','star'],
+ ['photo','Shutterbug','Most yard photo points','camera','bell'],
+ ['crier','Town Crier','Most comments','speakerphone','round'],
+ ['coal','Lump of Coal','Most times caught','mood-sad','coal',1],
+ ['duck','Sitting Duck','Most times stolen from','target','tear',1],
+ ['eve','Last Heist Before the Freeze','Last steal before Dec 24, 10pm','snowflake','star',0,'Locks in Dec 24, 10pm'],
+ ['keep','Christmas Keeper','Holds it through the whole freeze','gift','bell',0,'Decided Dec 26, 6am'],
+ ['box','Boxing Day Bandit','First steal after the freeze','box','diamond',0,'Opens Dec 26, 6am'],
+ ['buzz','Final Buzzer','Last steal before noon Dec 31','alarm','round',0,'Locks in Dec 31, noon']];
+const ORN_SHAPE={round:['M37 22a28 28 0 1 1 -0.01 0Z',49],tear:['M37 20C52 34 64 50 64 61a27 27 0 0 1 -54 0C10 50 22 34 37 20Z',58],
+ bell:['M37 20c13 0 19 10 20 22l2 22c1 6 5 8 7 10H8c2-2 6-4 7-10l2-22C18 30 24 20 37 20Z',47],
+ star:['M37 18l8.6 17.8 19.4 2.6-14.2 13.4 3.6 19.2L37 61.6 19.6 71l3.6-19.2L9 38.4l19.4-2.6Z',43],
+ diamond:['M37 18L63 50 37 82 11 50Z',50],coal:['M20 34c6-10 26-12 36-4 9 7 11 22 6 33-6 12-28 16-40 8-11-7-10-26-2-37Z',51]};
+let boardView=store.get('ph-boardview')==='orns'?'orns':'board';
+const ornHr=t=>+new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}).format(new Date(t))%24;
+const ornGap=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?` ${m%60} min`:''}`};
+function computeOrns(){
+  const C=compute(),asc=[...logs].sort((a,b)=>a.seq-b.seq),n=Math.min(now(),GAME_END),ok=id=>!!tById(id),R={};
+  const lead=(key,evs,fmt)=>{const cnt={};let w=null,b=0;for(const e of evs){if(!ok(e.team))continue;cnt[e.team]=(cnt[e.team]||0)+1;if(cnt[e.team]>b){b=cnt[e.team];w=e.team}}if(w)R[key]={team:w,stat:fmt(b)}};
+  const holds=[],thefts=[];let cur=null,since=0;
+  for(const l of asc){if(l.type!=='start'&&l.type!=='steal')continue;if(l.team_id===cur)continue;
+    if(cur){holds.push({team:cur,a:since,b:l.at});if(l.type==='steal'&&!l.voided)thefts.push({team:l.team_id,victim:cur,at:l.at,gap:l.at-since})}
+    cur=l.team_id;since=l.at}
+  if(cur)holds.push({team:cur,a:since,b:Math.max(since,n),live:true});
+  let x=null;for(const f of thefts)if(ok(f.team)&&(!x||f.gap<x.gap))x=f;if(x)R.hot={team:x.team,stat:`${ornGap(x.gap)} after the last steal`};
+  x=null;for(const h of holds)if(ok(h.team)&&(!x||h.b-h.a>x.b-x.a))x=h;if(x)R.grip={team:x.team,stat:x.live&&n<GAME_END?`${hrs(x.b-x.a)} and counting`:hrs(x.b-x.a)};
+  x=null;for(const tm of teams){const v=C.s[tm.id]?.hold||0;if(v>0&&(!x||v>x.v))x={team:tm.id,v}}if(x)R.mara={team:x.team,stat:`${hrs(x.v)} total`};
+  const pl=k=>(b,u)=>`${b} ${u}${b>1?'s':''}`;
+  lead('mid',thefts.filter(f=>ornHr(f.at)<6),b=>pl()(b,'steal'));
+  lead('day',thefts.filter(f=>{const h=ornHr(f.at);return h>=8&&h<17}),b=>pl()(b,'steal'));
+  const caught=asc.filter(l=>l.type==='caught'&&!l.voided);
+  lead('watch',caught.map(l=>({team:l.team_id})),b=>pl()(b,'catch').replace('catchs','catches'));
+  lead('coal',caught.map(l=>({team:l.raider_id})),b=>b===1?'Caught once':b===2?'Caught twice':`Caught ${b} times`);
+  lead('duck',thefts.map(f=>({team:f.victim})),b=>b===1?'Robbed once':`Robbed ${b} times`);
+  const seen={},tour=[];for(const f of thefts){const s=seen[f.team]=seen[f.team]||new Set();if(!s.has(f.victim)){s.add(f.victim);tour.push({team:f.team})}}
+  lead('tour',tour,b=>pl()(b,'family').replace('familys','families'));
+  const busted=new Set(caught.map(l=>l.raider_id));lead('ghost',thefts.filter(f=>!busted.has(f.team)),b=>`${b} steal${b>1?'s':''}, never caught`);
+  x=null;holds.forEach((h,i)=>{const j=holds.slice(i+1).find(k=>k.team===h.team);if(j&&ok(h.team)){const g=j.a-h.b;if(!x||g<x.g)x={team:h.team,g}}});if(x)R.boom={team:x.team,stat:`Back in ${ornGap(x.g)}`};
+  x=thefts.find(f=>ok(f.team));if(x)R.first={team:x.team,stat:when(x.at)};
+  lead('photo',asc.filter(l=>l.type==='daily'&&!l.voided&&!l.sameDay).map(l=>({team:l.team_id})),b=>`${b} photo point${b>1?'s':''}`);
+  lead('crier',[...comments].sort((a,b)=>a.seq-b.seq).map(c=>({team:players.find(p=>p.id===c.player_id)?.team_id})),b=>pl()(b,'comment'));
+  const t0=now();
+  if(t0>=FREEZE_START){x=[...thefts].reverse().find(f=>f.at<FREEZE_START&&ok(f.team));if(x)R.eve={team:x.team,stat:when(x.at)}}
+  if(t0>=FREEZE_END){x=holds.find(h=>h.a<=FREEZE_START&&h.b>=FREEZE_END&&ok(h.team));if(x)R.keep={team:x.team,stat:'Held it all Christmas'}}
+  x=thefts.find(f=>f.at>=FREEZE_END&&ok(f.team));if(x)R.box={team:x.team,stat:when(x.at)};
+  if(t0>=GAME_END){x=[...thefts].reverse().find(f=>f.at<GAME_END&&ok(f.team));if(x)R.buzz={team:x.team,stat:when(x.at)}}
+  return R;
+}
+function ornSvg(shape,icon,col,i){
+  const [d,cy]=ORN_SHAPE[shape],s=27/24,g=`<g transform="translate(${37-13.5} ${cy-13.5}) scale(${s})" fill="none" stroke="${col?'#fff':'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ORN_ICONS[icon]||''}</g>`;
+  if(!col)return `<svg class="bb" viewBox="0 0 74 84" aria-hidden="true" style="color:var(--soft)"><rect x="31" y="9" width="12" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 2"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3"/>${g}</svg>`;
+  const dk=mShade(col,-0.28),hl='rgba(255,255,255,.55)';
+  return `<svg class="bb" viewBox="0 0 74 84" aria-hidden="true"><circle cx="37" cy="6" r="4" fill="none" stroke="#b08a2e" stroke-width="1.6"/><rect x="30" y="9" width="14" height="11" rx="2.5" fill="#d4a72c"/><rect x="37" y="9" width="7" height="11" rx="2" fill="#b08a2e"/><rect x="30" y="12" width="14" height="1.6" fill="#f1d27a"/>
+<clipPath id="ornc${i}"><path d="${d}"/></clipPath><path d="${d}" fill="${col}"/><g clip-path="url(#ornc${i})"><ellipse cx="54" cy="66" rx="30" ry="34" fill="${dk}" opacity=".55"/><path d="M0 48Q37 56 74 48V52Q37 60 0 52Z" fill="#fff" opacity=".28"/></g>
+<ellipse cx="27" cy="36" rx="6.5" ry="4" fill="${hl}" transform="rotate(-35 27 36)"/><circle cx="22" cy="44" r="1.6" fill="${hl}"/>${g}</svg>`;
+}
+function renderOrns(){
+  let R={};try{R=computeOrns()}catch(e){console.error(e)}
+  const held=[],open=[];
+  ORN_DEFS.forEach(([k,name,desc,icon,shape,gag,openNote],i)=>{const r=R[k];
+    if(r){const col=teamColor(r.team),bc=shape==='coal'?'#2b2b2e':col;
+      held.push(`<div class="orn">${gag?'<span class="orn-gag">gag</span>':''}<div class="thr"></div>${ornSvg(shape,icon,bc,i)}<div class="orn-t">${esc(name)}</div><div class="orn-d">${esc(desc)}</div><div class="orn-h" style="color:${col}">${esc(tName(r.team))}</div><div class="orn-s">${esc(r.stat)}</div></div>`)}
+    else open.push(`<div class="orn open"><div class="thr"></div>${ornSvg(shape,icon,null,i)}<div class="orn-t">${esc(name)}</div><div class="orn-d">${esc(desc)}</div><div class="orn-h" style="color:var(--soft)">Up for grabs</div><div class="orn-s">${esc(openNote||'No one yet')}</div></div>`)});
+  $('#ornHeld').innerHTML=held.join('')||'<div class="empty">Ornaments show up here once the steals start.</div>';
+  $('#ornOpen').innerHTML=open.join('');$('#ornOpenLbl').hidden=!open.length;
+}
+function setBoardView(v){boardView=v;store.set('ph-boardview',v);
+  document.querySelectorAll('[data-bv]').forEach(b=>{const on=b.dataset.bv===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  $('#board').hidden=v!=='board';$('#boardNote').textContent=v==='board'?'Tap a family to see their points over time.':'Records move the moment someone beats them. Ties go to whoever got there first.';
+  $('#ornWrap').hidden=v!=='orns';if(v==='orns')renderOrns();
+}
+document.querySelectorAll('[data-bv]').forEach(b=>b.addEventListener('click',()=>setBoardView(b.dataset.bv)));
+setBoardView(boardView);
+function render(){renderStatus();refreshMap();if(boardView==='orns')renderOrns();renderBoard();renderFeed();renderFams();if(chartObj&&$('#ovChart').classList.contains('on')){renderChartChips();drawChart(false)}}
 
 function banner(t){const b=$('#banner');b.textContent=t;b.style.display=t?'block':'none'}
 async function refresh(full){
@@ -1001,7 +1102,7 @@ $('#signOut').addEventListener('click',()=>{if(pending!=='signout'){pending='sig
 
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(teams.length||logs.length)renderStatus()});
 setInterval(()=>{if(document.visibilityState==='visible')refresh()},30000);
-setInterval(()=>{renderStatus();renderBoard();refreshMap()},60000);
+setInterval(()=>{renderStatus();renderBoard();refreshMap();if(boardView==='orns')renderOrns()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
 if(game){$('#gate').hidden=true;refresh(true).then(()=>{if(isAdmin())loadUsage();if(game&&!token&&!isAdmin())openJoin()})}else showGate();
 }
