@@ -306,7 +306,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <div id="plist"></div>
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.25 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.26 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -818,7 +818,7 @@ const ORN_DEFS=[
  ['buzz','Final Buzzer','Last steal before noon Dec 31','alarm','round',0,'Locks in Dec 31, noon']];
 const ORN_SHAPE={round:['M37 22a28 28 0 1 1 -0.01 0Z',49],tear:['M37 20C52 34 64 50 64 61a27 27 0 0 1 -54 0C10 50 22 34 37 20Z',58],
  bell:['M37 20c13 0 19 10 20 22l2 22c1 6 5 8 7 10H8c2-2 6-4 7-10l2-22C18 30 24 20 37 20Z',47],
- star:['M37 18l8.6 17.8 19.4 2.6-14.2 13.4 3.6 19.2L37 61.6 19.6 71l3.6-19.2L9 38.4l19.4-2.6Z',43],
+ star:['M37 18l8.6 17.8 19.4 2.6-14.2 13.4 3.6 19.2L37 61.6 19.6 71l3.6-19.2L9 38.4l19.4-2.6Z',48],
  diamond:['M37 18L63 50 37 82 11 50Z',50],coal:['M20 34c6-10 26-12 36-4 9 7 11 22 6 33-6 12-28 16-40 8-11-7-10-26-2-37Z',51]};
 let boardView=store.get('ph-boardview')==='orns'?'orns':'board';
 const ornHr=t=>+new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}).format(new Date(t))%24;
@@ -865,11 +865,13 @@ function ornSvg(shape,icon,col,i){
 }
 function renderOrns(){
   let R={};try{R=computeOrns()}catch(e){console.error(e)}
-  const held=[],open=[];
+  const held=[],open=[],heldBy={};
   ORN_DEFS.forEach(([k,name,desc,icon,shape,gag,openNote],i)=>{const r=R[k];
     if(r){const col=teamColor(r.team),bc=shape==='coal'?'#2b2b2e':col;
-      held.push(`<div class="orn">${gag?'<span class="orn-gag">gag</span>':''}<div class="thr"></div>${ornSvg(shape,icon,bc,i)}<div class="orn-t">${esc(name)}</div><div class="orn-d">${esc(desc)}</div><div class="orn-h" style="color:${col}">${esc(tName(r.team))}</div><div class="orn-s">${esc(r.stat)}</div></div>`)}
+      (heldBy[r.team]=heldBy[r.team]||[]).push(`<div class="orn">${gag?'<span class="orn-gag">gag</span>':''}<div class="thr"></div>${ornSvg(shape,icon,bc,i)}<div class="orn-t">${esc(name)}</div><div class="orn-d">${esc(desc)}</div><div class="orn-h" style="color:${col}">${esc(tName(r.team))}</div><div class="orn-s">${esc(r.stat)}</div></div>`)}
     else open.push(`<div class="orn open"><div class="thr"></div>${ornSvg(shape,icon,null,i)}<div class="orn-t">${esc(name)}</div><div class="orn-d">${esc(desc)}</div><div class="orn-h" style="color:var(--soft)">Up for grabs</div><div class="orn-s">${esc(openNote||'No one yet')}</div></div>`)});
+  const fams=Object.keys(heldBy).sort((a,b)=>heldBy[a].length-heldBy[b].length);
+  for(let k=0;fams.some(f=>heldBy[f][k]);k++)fams.forEach(f=>{if(heldBy[f][k])held.push(heldBy[f][k])});
   $('#ornHeld').innerHTML=held.join('')||'<div class="empty">Ornaments show up here once the steals start.</div>';
   $('#ornOpen').innerHTML=open.join('');$('#ornOpenLbl').hidden=!open.length;
 }
