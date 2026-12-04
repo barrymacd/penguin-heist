@@ -267,7 +267,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <div id="plist"></div>
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.22 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.23 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -307,7 +307,8 @@ label.f{display:grid;gap:6px;font-weight:700}
     <div class="jpanel" id="jPanel" hidden>
       <b id="jPick"></b>
       <label class="f">Family PIN<input id="jPin" inputmode="numeric" autocomplete="off"></label>
-      <label class="f">Your name<input id="jNick" maxlength="30" placeholder="Barry"></label>
+      <div id="jWho" hidden><div class="lbl" style="margin-bottom:6px">Already joined on another phone? Tap your name.</div><div id="jNames" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
+      <label class="f"><span id="jNickLbl">Your name</span><input id="jNick" maxlength="30" placeholder="Barry"></label>
       <button class="btn" type="button" id="jGo">Join</button>
     </div>
     <h3 style="margin-top:6px">Or register a new family</h3>
@@ -420,7 +421,7 @@ let game=store.get('ph-game'),token=store.get('ph-token'),admin=store.get('ph-ad
 let teams=[],players=[],logs=[],me=null,pending=null,editing=null,picked=null,skew=0;
 const thumbs=new Map();let showN=10,maxSeq=0,syncing=false;
 const EMO=['😂','🔥','👀','😮','🐧'];
-let addingPhoto=null,photoFor=null;
+let addingPhoto=null,photoFor=null,signedOutNow=false;
 // Unread tracking, kept on this phone only (no server traffic)
 const seen=new Set(JSON.parse(store.get('ph-seen')||'[]')),readC=JSON.parse(store.get('ph-readc')||'{}');
 const keepNew=new Set(),hiC=new Set();let onlyNew=false,onlyNewIds=new Set(),seenInit=!!store.get('ph-seen');
@@ -589,6 +590,9 @@ async function openFull(id){
   if(!okImg(v)){try{v=await rpc('get_photo',{p_game:game,p_id:id});if(okImg(v))idb.set('f:'+id,v)}catch(e){v=null}}
   if(okImg(v)){img.src=v;img.hidden=false;note.textContent=''}else note.textContent="Couldn't load that photo.";
 }
+// Name helpers (used by the join screen's name list)
+const nameKey=s=>String(s||'').trim().toLowerCase();
+function uniqNames(list){const seen=new Set(),out=[];for(const n of list){const k=nameKey(n);if(k&&!seen.has(k)){seen.add(k);out.push(String(n).trim())}}return out}
 function renderFams(){
   const mt=myTeam();
   $('#fams').innerHTML=(teams.length?teams.map(t=>{
@@ -646,9 +650,10 @@ async function refresh(full){
     if(Array.isArray(st.voided)){const v=new Set(st.voided);for(const l of logs)l.voided=v.has(l.id)}
     if(Array.isArray(st.missing)){const miss=new Set(st.missing);for(const l of logs){const had=l.photo;l.photo=!miss.has(l.id);if(had===false&&l.photo)thumbs.delete(l.id)}}
     maxSeq=logs.reduce((m,l)=>Math.max(m,l.seq),0);
-    if(token&&(full||!me||!me.nickname)){const w=await rpc('whoami',{p_game:game,p_token:token});if(w)me=w;else{me=null;token=null;store.set('ph-token',null)}}
+    if(token&&(full||!me||!me.nickname)){const w=await rpc('whoami',{p_game:game,p_token:token});if(w)me=w;else{me=null;token=null;store.set('ph-token',null);signedOutNow=true}}
     await loadSocial(full);
     banner('');render();
+    if(signedOutNow&&!isAdmin()){signedOutNow=false;openJoin()}
   }catch(e){
     if(e.code==='28P01'){game=null;store.set('ph-game',null);syncing=false;showGate('The game password changed. Enter the new one.');return}
     banner("Can't reach the game right now. It may be out of date.");
@@ -660,7 +665,7 @@ $('#gateForm').addEventListener('submit',async e=>{
   e.preventDefault();const pw=$('#gatePw').value.trim();if(!pw)return;
   try{const ok=await rpc('check_game',{p_game:pw});
     if(!ok){$('#gateErr').textContent="That's not it. Ask the game owner for the password.";return}
-    game=pw;store.set('ph-game',pw);$('#gate').hidden=true;await refresh(true);if(!myTeam()&&!isAdmin())openJoin();
+    game=pw;store.set('ph-game',pw);$('#gate').hidden=true;await refresh(true);if(!token&&!isAdmin())openJoin();
   }catch(err){$('#gateErr').textContent=err.message}
 });
 
@@ -690,7 +695,7 @@ function openJoin(){
   open('#ovJoin');
 }
 $('#openLog').addEventListener('click',()=>{
-  if(!isAdmin()&&!myTeam()){openJoin();return}
+  if(!isAdmin()&&!myTeam()){if(token&&!me){banner('Still loading your family. Try again in a moment.');refresh(true);return}openJoin();return}
   if(!teams.length){banner('No families yet. Register one in Families.');return}
   open('#ov');syncForm();
 });
@@ -700,8 +705,15 @@ function signedIn(res){token=res.token;store.set('ph-token',token);me={player_id
 $('#joinList').addEventListener('click',e=>{
   const b=e.target.closest('[data-pick]');if(!b)return;picked=b.dataset.pick;
   document.querySelectorAll('.jbtn').forEach(x=>x.classList.toggle('pick',x===b));
-  $('#jPick').textContent=`Join ${tName(picked)}`;$('#jPanel').hidden=false;$('#jPin').focus();
+  $('#jPick').textContent=`Join ${tName(picked)}`;$('#jPanel').hidden=false;
+  const names=uniqNames(players.filter(p=>p.team_id===picked).map(p=>p.nickname));
+  $('#jWho').hidden=!names.length;$('#jNickLbl').textContent=names.length?'Or, if you\'re new, your name':'Your name';
+  $('#jNames').innerHTML=names.map(n=>`<button type="button" class="chip" data-jname="${esc(n)}">${esc(n)}</button>`).join('');
+  $('#jNick').value='';$('#jPin').focus();
 });
+$('#jNames').addEventListener('click',e=>{const b=e.target.closest('[data-jname]');if(!b)return;$('#jNick').value=b.dataset.jname;
+  document.querySelectorAll('#jNames .chip').forEach(c=>c.classList.toggle('on',c===b))});
+$('#jNick').addEventListener('input',()=>document.querySelectorAll('#jNames .chip').forEach(c=>c.classList.toggle('on',nameKey(c.dataset.jname)===nameKey($('#jNick').value))));
 $('#jGo').addEventListener('click',async()=>{
   const pin=$('#jPin').value.trim(),n=$('#jNick').value.trim();
   if(!picked)return;if(!pin){$('#jErr').textContent='Enter your family PIN.';return}if(!n){$('#jErr').textContent='Add your name.';return}
@@ -847,7 +859,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(teams.
 setInterval(()=>{if(document.visibilityState==='visible')refresh()},30000);
 setInterval(()=>{renderStatus();renderBoard()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
-if(game){$('#gate').hidden=true;refresh(true).then(()=>{if(isAdmin())loadUsage();if(game&&!myTeam()&&!isAdmin()&&teams)openJoin()})}else showGate();
+if(game){$('#gate').hidden=true;refresh(true).then(()=>{if(isAdmin())loadUsage();if(game&&!token&&!isAdmin())openJoin()})}else showGate();
 }
 </script>
 </body>
