@@ -117,6 +117,19 @@ label.f{display:grid;gap:6px;font-weight:700}
 .banner{background:var(--redbg);border-radius:14px;padding:12px 16px;font-weight:700;margin-top:12px;display:none}
 @media(max-width:700px){.hero{grid-template-columns:1fr}.scene{min-height:240px}}
 @media(max-width:480px){.two{grid-template-columns:1fr}.row{grid-template-columns:28px minmax(0,1fr) auto;padding:10px 12px;gap:8px}.pts{font-size:24px}.prow{grid-template-columns:1fr 1fr}.prow span{grid-column:1/-1}}
+.scene{perspective:1400px}
+.flipper{position:relative;height:100%;transition:transform .7s cubic-bezier(.3,.7,.25,1);transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.scene.flipped .flipper{transform:rotateY(180deg)}
+.face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.front{height:100%;cursor:pointer;outline:none}
+.face.back{position:absolute;inset:0;transform:rotateY(180deg);background:#f4f8fb;overflow:hidden;border-radius:inherit}
+.scene .face.back svg#fmap{touch-action:none;cursor:grab}
+.flipBtn{position:absolute;top:10px;left:10px;z-index:3;display:inline-flex;align-items:center;gap:5px;padding:5px 11px 5px 9px;border-radius:999px;border:1px solid rgba(27,34,48,.14);background:rgba(255,255,255,.9);color:#1b2230;font:700 13px/1 Nunito,system-ui,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.scene .flipBtn svg.fi{width:15px;height:15px;display:block}
+.scene.flipped .flipBtn svg.fi{transform:scaleX(-1)}
+.mapCtl{position:absolute;right:7px;bottom:7px;display:flex;gap:5px;z-index:2}
+.mapCtl button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(27,34,48,.14);background:rgba(255,255,255,.92);color:#1b2230;font:700 15px/1 system-ui,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer}
+.mapInfo{position:absolute;left:92px;right:8px;top:10px;z-index:2;background:rgba(255,255,255,.95);border:1px solid rgba(27,34,48,.1);border-radius:12px;padding:6px 10px;font-size:12.5px;line-height:1.35;color:#1b2230}
 
 [hidden]{display:none!important}
 #board .row{cursor:pointer}#board .row:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -172,7 +185,9 @@ label.f{display:grid;gap:6px;font-weight:700}
 </div></header>
 
 <section class="band" style="padding-top:12px"><div class="wrap hero">
-  <div class="scene" aria-label="The inflatable penguin in a snowy front yard">
+  <div class="scene" id="scene">
+    <div class="flipper">
+      <div class="face front" id="faceFront" role="button" tabindex="0" aria-label="The inflatable penguin in a snowy front yard. Tap to flip to the footprint map.">
     <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" role="img">
       <defs>
         <radialGradient id="sheen" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#4a5a70"/><stop offset="1" stop-color="#18212d"/></radialGradient>
@@ -207,6 +222,14 @@ label.f{display:grid;gap:6px;font-weight:700}
       <text x="321" y="182" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="10" fill="#5b6576">Now with</text>
       <text id="signName" x="321" y="198" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="14" fill="#d7263d">Nobody yet</text>
     </svg>
+      </div>
+      <div class="face back" id="faceBack" aria-label="Footprint map of every steal">
+        <svg id="fmap" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Neighborhood map with penguin footprints between houses"></svg>
+        <div class="mapInfo" id="mapInfo" hidden></div>
+        <div class="mapCtl"><button type="button" id="mapIn" aria-label="Zoom in">+</button><button type="button" id="mapOut" aria-label="Zoom out">&minus;</button><button type="button" id="mapFit" aria-label="Show whole street">&#8634;</button><button type="button" id="mapPlay" aria-label="Replay every steal">&#9654;</button></div>
+      </div>
+    </div>
+    <button type="button" class="flipBtn" id="flipBtn" aria-pressed="false" aria-label="Flip to the footprint map"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6M20 12a8 8 0 0 1-13.7 5.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18 2.5v4.2h-4.2M6 21.5v-4.2h4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="flipLbl">Flip</span></button>
   </div>
   <div class="status">
     <div class="lbl">The penguin is with</div>
@@ -267,7 +290,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <div id="plist"></div>
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.23 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.24 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -635,7 +658,128 @@ $('#board').addEventListener('click',e=>{const r=e.target.closest('[data-team]')
 $('#board').addEventListener('keydown',e=>{const r=e.target.closest('[data-team]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openChart(r.dataset.team)}});
 $('#chartChips').addEventListener('click',e=>{const b=e.target.closest('[data-chart-team]');if(!b)return;const id=b.dataset.chartTeam;if(chartVis.has(id))chartVis.delete(id);else chartVis.add(id);renderChartChips();
   if(chartObj){const i=teams.findIndex(t=>t.id===id);if(i>=0){chartObj.setDatasetVisibility(i,chartVis.has(id));chartObj.update()}}});
-function render(){renderStatus();renderBoard();renderFeed();renderFams();if(chartObj&&$('#ovChart').classList.contains('on')){renderChartChips();drawChart(false)}}
+/* ---------- footprint map (flip side of the banner) ---------- */
+let mapOn=false,mapVB=null,mapW=800,mapSig='',mapTimers=[],mapMoved=false;
+const MNS='http://www.w3.org/2000/svg';
+const mEl=(tag,a,p)=>{const e=document.createElementNS(MNS,tag);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+function mShade(hex,p){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const T=p<0?0:255,a=Math.abs(p);return `rgb(${Math.round((T-r)*a+r)},${Math.round((T-g)*a+g)},${Math.round((T-b)*a+b)})`}
+function mapData(){
+  const asc=[...logs].filter(l=>l.type==='start'||l.type==='steal').sort((a,b)=>a.seq-b.seq);
+  const moves=[],count={},hold={};let cur=null,since=0;const end=Math.min(now(),GAME_END);
+  for(const l of asc){if(l.team_id===cur)continue;if(cur){moves.push({from:cur,to:l.team_id,at:l.at});hold[cur]=(hold[cur]||0)+Math.max(0,l.at-since)}
+    cur=l.team_id;since=l.at;count[cur]=(count[cur]||0)+1}
+  if(cur)hold[cur]=(hold[cur]||0)+Math.max(0,end-since);
+  return {moves,holder:cur,count,hold};
+}
+function mapLayout(){
+  const n=Math.max(teams.length,1),cols=Math.ceil(n/2),span=(cols-1)*255,W=Math.max(800,span+300),off=(W-span)/2,pos={};
+  teams.forEach((t,i)=>{const col=Math.floor(i/2),top=i%2===0;pos[t.id]=[off+col*255+(top?0:12),top?(col%2?118:150):(col%2?478:452)]});
+  return {W,pos};
+}
+function mapSay(s){const m=$('#mapInfo');m.textContent=s;m.hidden=!s}
+function mapSetVB(){$('#fmap').setAttribute('viewBox',`${mapVB.x} ${mapVB.y} ${mapVB.w} ${mapVB.h}`)}
+function mapFitView(holderPos){
+  if(mapW<=1000||!holderPos){const w=mapW+80,h=w*0.75;mapVB={x:-40,y:320-h/2,w,h}}
+  else mapVB={x:Math.min(mapW-800,Math.max(0,holderPos[0]-400)),y:0,w:800,h:600};
+  mapSetVB();
+}
+function mapZoom(f,cx,cy){if(!mapVB)return;const nw=Math.min(Math.max(1000,mapW*1.1),Math.max(180,mapVB.w*f)),k=nw/mapVB.w;cx=cx??mapVB.x+mapVB.w/2;cy=cy??mapVB.y+mapVB.h/2;
+  mapVB.x=cx-(cx-mapVB.x)*k;mapVB.y=cy-(cy-mapVB.y)*k;mapVB.w=nw;mapVB.h=nw*0.75;mapSetVB()}
+function renderMap(animate){
+  const svg=$('#fmap');mapTimers.forEach(clearTimeout);mapTimers=[];svg.textContent='';
+  const {moves,holder,count,hold}=mapData(),{W,pos}=mapLayout();mapW=W;
+  mapSig=moves.length+'|'+holder+'|'+teams.map(t=>t.id+t.name).join();
+  let sd=7;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  const world=mEl('g',{},svg);
+  mEl('rect',{x:-600,y:-600,width:W+1200,height:1800,fill:'#f4f8fb'},world);
+  for(let i=0;i<W/11;i++)mEl('ellipse',{cx:R()*W,cy:R()*600,rx:20+R()*60,ry:4+R()*8,fill:R()<0.5?'#e6eef5':'#ffffff',opacity:0.8},world);
+  let d='';for(let x=-80;x<=W+80;x+=20)d+=(d?' L':'M')+x+' '+(300+22*Math.sin(x/130)).toFixed(1);
+  [['#dfe6ec',92],['#8f979e',70],['#a3abb2',62]].forEach(([col,w])=>mEl('path',{d,fill:'none',stroke:col,'stroke-width':w,'stroke-linejoin':'round',opacity:w===62?0.6:1},world));
+  mEl('path',{d,fill:'none',stroke:'#f7f3d6','stroke-width':2.5,'stroke-dasharray':'16 14'},world);
+  for(let i=0;i<W/20;i++){const x=R()*(W+60)-30;mEl('ellipse',{cx:x,cy:300+22*Math.sin(x/130)+(R()-0.5)*60,rx:6+R()*14,ry:2+R()*2,fill:'#fff',opacity:0.5},world)}
+  const lbl=mEl('text',{x:W/2,y:300+22*Math.sin(W/2/130)+5,'text-anchor':'middle','font-size':12,fill:'#eef1f3','font-family':'sans-serif','letter-spacing':3},world);lbl.textContent='PENGUIN LANE';
+  const tree=(x,y,s)=>{const g=mEl('g',{transform:`translate(${x},${y}) scale(${s})`},world);mEl('rect',{x:-3,y:18,width:6,height:9,fill:'#5a3a22'},g);
+    [[-30,15,0],[-18,21,12],[-6,26,24]].forEach(([ty,hw,by])=>{mEl('path',{d:`M0 ${ty} L${hw} ${by} L-${hw} ${by}Z`,fill:'#1f5a36'},g);mEl('path',{d:`M0 ${ty} L${hw} ${by} L0 ${by}Z`,fill:'#16432a'},g);
+      mEl('path',{d:`M0 ${ty} L${hw*0.45} ${ty+(by-ty)*0.45} Q0 ${ty+(by-ty)*0.6} -${hw*0.45} ${ty+(by-ty)*0.45}Z`,fill:'#fff',opacity:0.9},g)})};
+  for(let x=20;x<W;x+=127.5){const xs=Object.values(pos).map(p=>p[0]);if(xs.some(px=>Math.abs(px-x)<75))continue;tree(x,60+R()*30,0.8+R()*0.3);tree(x+(R()-0.5)*30,555+R()*20,0.8+R()*0.3)}
+  tree(20,385,0.7);tree(W-20,225,0.7);
+  const trails=mEl('g',{},world),seen={};
+  moves.forEach((m,i)=>{const A=pos[m.from],B=pos[m.to];if(!A||!B)return;const key=[m.from,m.to].sort().join();seen[key]=(seen[key]||0)+1;
+    const ax=A[0],ay=A[1]+44,bx=B[0],by=B[1]+44,mx=(ax+bx)/2,my=(ay+by)/2,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1;
+    const o=(seen[key]%2?1:-1)*(28+seen[key]*22)+(i%3-1)*8,cx=mx-dy/len*o,cy=my+dx/len*o;
+    const pts=[];let L=0,prev=null;for(let s=0;s<=1.0001;s+=0.005){const x=(1-s)**2*ax+2*(1-s)*s*cx+s*s*bx,y=(1-s)**2*ay+2*(1-s)*s*cy+s*s*by;if(prev)L+=Math.hypot(x-prev[0],y-prev[1]);pts.push([x,y,L]);prev=[x,y]}
+    const col=mShade(teamColor(m.to),-0.15),g=mEl('g',{opacity:(0.4+0.6*(i+1)/moves.length).toFixed(2)},trails);
+    let side=1,j=0;for(let s=22;s<L-30;s+=13){while(pts[j+1]&&pts[j+1][2]<s)j++;const p=pts[j],q=pts[Math.min(j+3,pts.length-1)],a=Math.atan2(q[1]-p[1],q[0]-p[0]);
+      const f=mEl('g',{class:'fp',transform:`translate(${(p[0]-Math.sin(a)*4*side).toFixed(1)},${(p[1]+Math.cos(a)*4*side).toFixed(1)}) rotate(${(a*180/Math.PI+90).toFixed(0)})`},g);
+      mEl('ellipse',{cx:0,cy:1.5,rx:2,ry:2.6,fill:col},f);[-2.6,0,2.6].forEach(tx=>mEl('line',{x1:0,y1:0,x2:tx,y2:-4.2,stroke:col,'stroke-width':1.3,'stroke-linecap':'round'},f));side=-side}
+    mEl('path',{d:`M${ax} ${ay} Q${cx} ${cy} ${bx} ${by}`,fill:'none',stroke:'transparent','stroke-width':16},g);
+    const n=pts[Math.floor(pts.length/2)],b=mEl('g',{class:'bd',transform:`translate(${n[0].toFixed(1)},${n[1].toFixed(1)})`},g);
+    mEl('circle',{r:8,fill:'#fff',stroke:col,'stroke-width':1.5},b);mEl('text',{y:3.6,'text-anchor':'middle','font-size':10,fill:'#2c2c2a','font-family':'sans-serif'},b).textContent=i+1;
+    g.style.cursor='pointer';g.addEventListener('click',ev=>{if(mapMoved)return;ev.stopPropagation();mapSay(`Steal ${i+1}: ${tName(m.to)} took it from ${tName(m.from)}, ${when(m.at)}.`)})});
+  teams.forEach(t=>{const [x,y]=pos[t.id],c=teamColor(t.id),isH=t.id===holder,g=mEl('g',{transform:`translate(${x},${y})`},world);g.style.cursor='pointer';
+    if(isH)mEl('ellipse',{cx:0,cy:12,rx:86,ry:60,fill:'#ffe9a8',opacity:0.55},g);
+    mEl('ellipse',{cx:0,cy:44,rx:62,ry:8,fill:'#d9e3ec'},g);
+    mEl('rect',{x:-44,y:-2,width:88,height:46,fill:'#efe6d8'},g);mEl('rect',{x:0,y:-2,width:44,height:46,fill:'#e2d6c3'},g);
+    mEl('rect',{x:18,y:-46,width:11,height:22,fill:'#9b5a46'},g);mEl('rect',{x:16,y:-49,width:15,height:5,rx:2,fill:'#fff'},g);
+    mEl('path',{d:'M-54 2 L0 -38 L54 2Z',fill:'#7d4a3a'},g);mEl('path',{d:'M0 -38 L54 2 L0 2Z',fill:'#5f3529'},g);
+    mEl('path',{d:'M-54 2 L0 -38 L54 2 L48 2 Q44 9 40 2 Q32 10 26 2 Q18 7 10 2 Q2 10 -6 2 Q-14 8 -22 2 Q-30 9 -38 2 Q-44 7 -50 2Z',fill:'#fff'},g);
+    mEl('path',{d:'M-54 2 L0 -38 L-3 -33 L-48 0Z',fill:'#e8eef3'},g);
+    for(let i=0;i<9;i++){const lx=-46+i*11.5,ly=8+Math.sin(i)*1.5,bulb=mEl('circle',{cx:lx,cy:ly,r:isH?2.8:2.3,fill:c},g);mEl('circle',{cx:lx-0.7,cy:ly-0.7,r:0.8,fill:'#fff',opacity:0.8},g);
+      if(isH){const an=mEl('animate',{attributeName:'opacity',values:'1;0.35;1',dur:'1.6s',begin:(i*0.18).toFixed(2)+'s',repeatCount:'indefinite'},bulb)}}
+    [[-34,16],[20,16]].forEach(([wx,wy])=>{mEl('rect',{x:wx,y:wy,width:15,height:13,rx:1.5,fill:isH?'#ffe27a':'#f3dca0'},g);mEl('path',{d:`M${wx+7.5} ${wy}V${wy+13}M${wx} ${wy+6.5}H${wx+15}`,stroke:'#b88a2b','stroke-width':1},g)});
+    mEl('rect',{x:-8,y:18,width:16,height:26,rx:2,fill:'#3d5a73'},g);mEl('circle',{cx:0,cy:13,r:5,fill:'none',stroke:'#2f7a49','stroke-width':2.6},g);mEl('circle',{cx:0,cy:8.5,r:1.6,fill:'#c8323c'},g);
+    if(count[t.id]){mEl('line',{x1:-62,y1:44,x2:-62,y2:-18,stroke:'#6b6b66','stroke-width':2},g);mEl('path',{d:'M-61 -18 L-36 -12 L-61 -5Z',fill:c},g);mEl('path',{d:'M-61 -18 L-36 -12 L-61 -12Z',fill:mShade(c,0.25)},g);
+      mEl('text',{x:-47,y:-9.5,'text-anchor':'middle','font-size':8,fill:'#fff','font-family':'sans-serif','font-weight':700},g).textContent=count[t.id]+'x'}
+    const nm=t.name||'',fs=nm.length>24?9.5:11,bw=Math.max(116,nm.length*fs*0.56+16);
+    mEl('rect',{x:-bw/2,y:51,width:bw,height:isH?34:20,rx:5,fill:'#fffdf8',stroke:mShade(c,-0.1),'stroke-width':isH?2:1.2},g);
+    mEl('text',{x:0,y:65.5,'text-anchor':'middle','font-size':fs,fill:'#2c2c2a','font-family':'sans-serif','font-weight':isH?700:400},g).textContent=nm;
+    if(isH){mEl('text',{x:0,y:79,'text-anchor':'middle','font-size':10,fill:mShade(c,-0.3),'font-family':'sans-serif','font-weight':700},g).textContent='HAS THE PENGUIN';
+      const p=mEl('g',{transform:'translate(48,34)'},g);mEl('ellipse',{cx:0,cy:12,rx:13,ry:3,fill:'#c9d6e2'},p);
+      const ring=mEl('circle',{cx:0,cy:0,r:20,fill:'none',stroke:c,'stroke-width':2},p);mEl('animate',{attributeName:'r',values:'14;24;14',dur:'2.4s',repeatCount:'indefinite'},ring);mEl('animate',{attributeName:'opacity',values:'0.8;0;0.8',dur:'2.4s',repeatCount:'indefinite'},ring);
+      mEl('ellipse',{cx:0,cy:0,rx:10,ry:13,fill:'#1d2733'},p);mEl('ellipse',{cx:0,cy:3,rx:6.5,ry:9,fill:'#fff'},p);mEl('circle',{cx:-3,cy:-6,r:1.4,fill:'#fff'},p);mEl('circle',{cx:3,cy:-6,r:1.4,fill:'#fff'},p);
+      mEl('path',{d:'M-2 -3h4l-2 3z',fill:'#f28c28'},p);mEl('path',{d:'M-8 -10 Q0 -22 8 -10Z',fill:'#d7263d'},p);mEl('rect',{x:-9,y:-11,width:18,height:3,rx:1.5,fill:'#fff'},p);mEl('circle',{cx:7,cy:-19,r:2,fill:'#fff'},p);
+      mEl('path',{d:'M-5 12 l-3 2 M5 12 l3 2',stroke:'#f28c28','stroke-width':2,'stroke-linecap':'round'},p)}
+    g.addEventListener('click',ev=>{if(mapMoved)return;ev.stopPropagation();const k=count[t.id]||0;
+      mapSay(k?`${t.name}: held it ${k} time${k>1?'s':''}, ${hrs(hold[t.id]||0)} total${isH?'. Has it right now.':'.'}`:`${t.name}: hasn't had the penguin yet.`)})});
+  if(!moves.length)mapSay(holder?'No steals yet. Footprints show up here after the first one.':'Footprints show up here once the game starts.');
+  if(!mapVB)mapFitView(pos[holder]);else mapSetVB();
+  if(animate&&moves.length)mapWalk([trails.lastElementChild]);
+}
+function mapWalk(gs,stagger){
+  mapTimers.forEach(clearTimeout);mapTimers=[];const MS=2600;
+  gs.forEach(g=>g&&g.querySelectorAll('.fp,.bd').forEach(f=>f.style.visibility='hidden'));
+  gs.forEach((g,i)=>{if(!g)return;const t0=350+i*MS,fs=[...g.querySelectorAll('.fp')],step=(MS-500)/Math.max(1,fs.length);
+    if(stagger)mapTimers.push(setTimeout(()=>mapSay(`Steal ${i+1} of ${gs.length}`),t0));
+    fs.forEach((f,k)=>mapTimers.push(setTimeout(()=>f.style.visibility='visible',t0+k*step)));
+    mapTimers.push(setTimeout(()=>{const b=g.querySelector('.bd');if(b)b.style.visibility='visible';mapTimers=mapTimers.filter(x=>x)},t0+fs.length*step))});
+  if(stagger)mapTimers.push(setTimeout(()=>mapSay('Caught up to right now.'),350+gs.length*MS));
+  const last=350+gs.length*MS+50;mapTimers.push(setTimeout(()=>{mapTimers=[]},last));
+}
+function setFlip(on){
+  mapOn=on;$('#scene').classList.toggle('flipped',on);const b=$('#flipBtn');b.setAttribute('aria-pressed',String(on));
+  b.setAttribute('aria-label',on?'Flip back to the penguin':'Flip to the footprint map');
+  if(on){mapVB=null;mapSay('');try{renderMap(true)}catch(e){console.error(e)}}else mapTimers.forEach(clearTimeout);
+}
+function refreshMap(){if(!mapOn||mapTimers.length)return;const {moves,holder}=mapData();if(moves.length+'|'+holder+'|'+teams.map(t=>t.id+t.name).join()!==mapSig){try{renderMap(false)}catch(e){console.error(e)}}}
+(function initMap(){
+  const svg=$('#fmap');if(!svg)return;
+  $('#flipBtn').addEventListener('click',()=>setFlip(!mapOn));
+  $('#faceFront').addEventListener('click',()=>{if(!mapOn)setFlip(true)});
+  $('#faceFront').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setFlip(true)}});
+  $('#mapIn').addEventListener('click',()=>mapZoom(0.7));$('#mapOut').addEventListener('click',()=>mapZoom(1/0.7));
+  $('#mapFit').addEventListener('click',()=>{mapVB=null;renderMap(false)});
+  $('#mapPlay').addEventListener('click',()=>{const tg=svg.querySelector('g > g:nth-of-type(1)');const gs=[...svg.querySelectorAll('.fp')].length?[...new Set([...svg.querySelectorAll('.fp')].map(f=>f.parentNode))]:[];if(gs.length)mapWalk(gs,true)});
+  const P=new Map();let last=null;
+  const toW=(x,y)=>{const b=svg.getBoundingClientRect(),s=Math.min(b.width/mapVB.w,b.height/mapVB.h),ox=(b.width-mapVB.w*s)/2,oy=(b.height-mapVB.h*s)/2;return [mapVB.x+(x-b.left-ox)/s,mapVB.y+(y-b.top-oy)/s]};
+  svg.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);mapMoved=false;last=null});
+  svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!mapVB)return;const o=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);const b=svg.getBoundingClientRect(),s=Math.min(b.width/mapVB.w,b.height/mapVB.h);
+    if(P.size===1){if(Math.abs(e.clientX-o[0])+Math.abs(e.clientY-o[1])>1.5)mapMoved=true;if(mapMoved){mapVB.x-=(e.clientX-o[0])/s;mapVB.y-=(e.clientY-o[1])/s;mapSetVB()}}
+    else if(P.size===2){const [p1,p2]=[...P.values()],dd=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]);if(last){const [wx,wy]=toW((p1[0]+p2[0])/2,(p1[1]+p2[1])/2);mapZoom(last/dd,wx,wy)}last=dd;mapMoved=true}});
+  ['pointerup','pointercancel','pointerleave'].forEach(tp=>svg.addEventListener(tp,e=>{P.delete(e.pointerId);if(P.size<2)last=null}));
+  svg.addEventListener('wheel',e=>{if(!mapVB)return;e.preventDefault();const [wx,wy]=toW(e.clientX,e.clientY);mapZoom(e.deltaY>0?1.12:0.89,wx,wy)},{passive:false});
+  svg.addEventListener('click',()=>{if(!mapMoved)mapSay('')});
+})();
+function render(){renderStatus();refreshMap();renderBoard();renderFeed();renderFams();if(chartObj&&$('#ovChart').classList.contains('on')){renderChartChips();drawChart(false)}}
 
 function banner(t){const b=$('#banner');b.textContent=t;b.style.display=t?'block':'none'}
 async function refresh(full){
@@ -857,7 +1001,7 @@ $('#signOut').addEventListener('click',()=>{if(pending!=='signout'){pending='sig
 
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(teams.length||logs.length)renderStatus()});
 setInterval(()=>{if(document.visibilityState==='visible')refresh()},30000);
-setInterval(()=>{renderStatus();renderBoard()},60000);
+setInterval(()=>{renderStatus();renderBoard();refreshMap()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
 if(game){$('#gate').hidden=true;refresh(true).then(()=>{if(isAdmin())loadUsage();if(game&&!token&&!isAdmin())openJoin()})}else showGate();
 }
