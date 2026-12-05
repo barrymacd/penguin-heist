@@ -158,6 +158,12 @@ label.f{display:grid;gap:6px;font-weight:700}
 .cnform{display:grid;gap:8px;margin:0 0 14px}
 .cnform textarea{width:100%;font:inherit;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 #bsPeng.bright{filter:brightness(1.08) saturate(1.06)}
+.ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) - 40px);transform:translate(-50%,0);z-index:60;display:flex;align-items:center;gap:7px;padding:8px 15px;border-radius:999px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.16);font:800 13px/1 Nunito,system-ui,sans-serif;opacity:0;transition:opacity .15s;pointer-events:none}
+.ptr.show{opacity:1}
+.ptr .ptr-i{display:inline-block;font-size:15px;transition:transform .2s}
+.ptr.ready .ptr-i{transform:rotate(180deg)}
+.ptr.spin .ptr-i{animation:ptrspin .8s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
 
 [hidden]{display:none!important}
 #board .row{cursor:pointer}#board .row:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -372,7 +378,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
   <div class="updrow"><button type="button" class="btn small ghost" id="updBtn">Check for updates</button></div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.36 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.37 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -899,7 +905,7 @@ const ORN_SHAPE={round:['M37 22a28 28 0 1 1 -0.01 0Z',49],tear:['M37 20C52 34 64
  bell:['M37 20c13 0 19 10 20 22l2 22c1 6 5 8 7 10H8c2-2 6-4 7-10l2-22C18 30 24 20 37 20Z',47],
  star:['M37 18l8.6 17.8 19.4 2.6-14.2 13.4 3.6 19.2L37 61.6 19.6 71l3.6-19.2L9 38.4l19.4-2.6Z',48],
  diamond:['M37 18L63 50 37 82 11 50Z',50],coal:['M20 34c6-10 26-12 36-4 9 7 11 22 6 33-6 12-28 16-40 8-11-7-10-26-2-37Z',51]};
-let boardView='board';const APP_VER='v2.36';
+let boardView='board';const APP_VER='v2.37';
 const ornHr=t=>+new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}).format(new Date(t))%24;
 const ornGap=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?` ${m%60} min`:''}`};
 function computeOrns(){
@@ -1221,6 +1227,20 @@ async function loadUsage(){
 $('#usageBtn').addEventListener('click',loadUsage);
 const plainUrl=()=>history.replaceState(null,'',location.pathname+location.search);
 if(standalone)$('#homeOpen').hidden=true;
+/* pull down to refresh in the Home Screen app (web browsers already have their own) */
+(function(){if(!standalone)return;
+  const pill=document.createElement('div');pill.className='ptr';pill.setAttribute('aria-hidden','true');pill.innerHTML='<span class="ptr-i">&darr;</span><span class="ptr-t">Pull to refresh</span>';document.body.appendChild(pill);
+  const I=pill.querySelector('.ptr-i'),T=pill.querySelector('.ptr-t'),TH=70;let y0=null,dy=0,busy=false;
+  const reset=()=>{pill.classList.remove('show','ready','spin');pill.style.transform='';I.innerHTML='&darr;'};
+  const ok=e=>!busy&&window.scrollY<=0&&!document.querySelector('.ov.on')&&!(e.target.closest&&e.target.closest('#fmap,input,textarea,select'));
+  document.addEventListener('touchstart',e=>{if(e.touches.length!==1||!ok(e)){y0=null;return}y0=e.touches[0].clientY;dy=0},{passive:true});
+  document.addEventListener('touchmove',e=>{if(y0==null)return;if(window.scrollY>0){y0=null;reset();return}
+    dy=e.touches[0].clientY-y0;if(dy>10){pill.classList.add('show');pill.style.transform=`translate(-50%,${Math.round(Math.min(dy,110)*0.6)}px)`;pill.classList.toggle('ready',dy>TH);T.textContent=dy>TH?'Release to refresh':'Pull to refresh'}},{passive:true});
+  document.addEventListener('touchend',async()=>{if(y0==null)return;y0=null;
+    if(dy>TH){busy=true;pill.classList.add('spin');I.innerHTML='&#8635;';T.textContent='Refreshing…';pill.style.transform='translate(-50%,56px)';
+      try{await refresh(true);T.textContent='Up to date'}catch(e){T.textContent='Couldn\'t refresh'}
+      setTimeout(()=>{reset();busy=false},800)}else reset();dy=0},{passive:true});
+})();
 $('#homeOpen').addEventListener('click',()=>{
   if(!game){banner('Enter the game password first.');return}
   const q=new URLSearchParams({g:game});if(token)q.set('t',token);
