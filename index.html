@@ -157,6 +157,7 @@ label.f{display:grid;gap:6px;font-weight:700}
 .cnbody{font-size:17px;line-height:1.45;white-space:pre-wrap;margin:6px 0 4px;color:#1b2230}
 .cnform{display:grid;gap:8px;margin:0 0 14px}
 .cnform textarea{width:100%;font:inherit;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+#bsPeng.bright{filter:brightness(1.08) saturate(1.06)}
 
 [hidden]{display:none!important}
 #board .row{cursor:pointer}#board .row:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -215,40 +216,89 @@ label.f{display:grid;gap:6px;font-weight:700}
   <div class="scene" id="scene">
     <div class="flipper">
       <div class="face front" id="faceFront" role="button" tabindex="0" aria-label="The inflatable penguin in a snowy front yard. Tap to flip to the footprint map.">
-    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" role="img">
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" role="img" id="bsSvg">
       <defs>
-        <radialGradient id="sheen" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#4a5a70"/><stop offset="1" stop-color="#18212d"/></radialGradient>
-        <radialGradient id="belly" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe8f2"/></radialGradient>
-        <g id="tree"><path d="M0-62 22-20H10L28 8H-28L-10-20H-22Z" fill="#1f7a4d"/><path d="M0-62 22-20H10L28 8H0Z" fill="#17643f"/><rect x="-4" y="8" width="8" height="12" fill="#7a4e2d"/></g>
-        <circle id="flake" r="2.2" fill="#fff" opacity=".9"/>
+        <radialGradient id="bsRg"><stop offset="0" stop-color="#000"/><stop offset=".55" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>
+        <radialGradient id="bsWarm"><stop offset="0" stop-color="#fff3c4" stop-opacity=".34"/><stop offset=".6" stop-color="#fff3c4" stop-opacity=".15"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+        <linearGradient id="bsBeam" gradientUnits="userSpaceOnUse" x1="420" y1="120" x2="200" y2="262"><stop offset="0" stop-color="#fff6c8" stop-opacity=".02"/><stop offset="1" stop-color="#fff6c8" stop-opacity=".14"/></linearGradient>
+        <mask id="bsMask"><rect x="-20" y="-20" width="440" height="340" fill="#fff"/><polygon id="bsMcone" fill="#000" opacity=".28"/><ellipse id="bsMpool" fill="url(#bsRg)"/></mask>
+        <g id="bsTree"><path d="M0-62 22-20H10L28 8H-28L-10-20H-22Z" fill="#1f7a4d"/><path d="M0-62 22-20H10L28 8H0Z" fill="#17643f"/><rect x="-4" y="8" width="8" height="12" fill="#7a4e2d"/></g>
+        <g id="bsLights"><circle cx="-8" cy="-34" r="2.4" fill="#ff5a5a"/><circle cx="7" cy="-28" r="2.4" fill="#ffd34d"/><circle cx="-14" cy="-12" r="2.4" fill="#5ab4ff"/><circle cx="12" cy="-8" r="2.4" fill="#7be07b"/><circle cx="-2" cy="-20" r="2.4" fill="#ff9de2"/><circle cx="-20" cy="2" r="2.4" fill="#ffd34d"/><circle cx="18" cy="4" r="2.4" fill="#ff5a5a"/><circle cx="2" cy="0" r="2.4" fill="#5ab4ff"/></g>
       </defs>
-      <g opacity=".85"><use href="#flake" x="40" y="30"/><use href="#flake" x="120" y="60"/><use href="#flake" x="300" y="24"/><use href="#flake" x="360" y="80"/><use href="#flake" x="250" y="110"/><use href="#flake" x="70" y="120"/><use href="#flake" x="180" y="20"/><use href="#flake" x="330" y="150"/></g>
-      <path d="M-10 238 Q100 212 200 226 T410 222 V310 H-10Z" fill="var(--snow)"/>
-      <use href="#tree" x="52" y="214"/><use href="#tree" x="350" y="208" transform="translate(350 208) scale(.8) translate(-350 -208)"/>
-      <ellipse cx="200" cy="270" rx="70" ry="10" fill="#9fb6cc" opacity=".45"/>
-      <path d="M232 266 C270 280 300 262 330 276 S380 286 410 280" stroke="#2f7d3a" stroke-width="3" fill="none"/>
-      <g class="peng">
-        <ellipse cx="200" cy="190" rx="58" ry="78" fill="url(#sheen)"/>
-        <ellipse cx="200" cy="205" rx="40" ry="58" fill="url(#belly)"/>
-        <ellipse cx="146" cy="196" rx="12" ry="34" fill="#18212d" transform="rotate(16 146 196)"/>
-        <ellipse cx="254" cy="196" rx="12" ry="34" fill="#18212d" transform="rotate(-16 254 196)"/>
-        <circle cx="184" cy="150" r="8" fill="#fff"/><circle cx="216" cy="150" r="8" fill="#fff"/>
-        <circle cx="186" cy="151" r="4" fill="#111"/><circle cx="214" cy="151" r="4" fill="#111"/>
-        <path d="M190 162 L210 162 L200 176Z" fill="#f28c28"/>
-        <path d="M150 178 Q200 196 250 178 L248 192 Q200 208 152 192Z" fill="#d7263d"/>
-        <path d="M228 190 l10 34 l-14 2 l-6 -32z" fill="#b81d31"/>
-        <path d="M156 122 Q200 52 246 120 Z" fill="#d7263d"/>
-        <path d="M232 98 Q262 92 268 120" stroke="#d7263d" stroke-width="14" fill="none" stroke-linecap="round"/>
-        <circle cx="270" cy="124" r="10" fill="#fff"/>
-        <rect x="150" y="114" width="100" height="16" rx="8" fill="#fff"/>
-        <ellipse cx="180" cy="266" rx="16" ry="6" fill="#f28c28"/><ellipse cx="220" cy="266" rx="16" ry="6" fill="#f28c28"/>
-        <path d="M168 130 Q160 170 170 220" stroke="#fff" stroke-width="5" opacity=".18" fill="none" stroke-linecap="round"/>
+      <rect id="bsSky" x="-20" y="-20" width="440" height="340" fill="#dff0ff"/>
+      <g id="bsSkyDeco"></g>
+      <path id="bsGround" d="M-10 238 Q100 212 200 226 T410 222 V310 H-10Z" fill="#f4f8fc"/>
+      <g id="bsBack"></g>
+      <use href="#bsTree" x="52" y="214"/><use id="bsL1" href="#bsLights" x="52" y="214" visibility="hidden"/>
+      <g transform="translate(350 208) scale(.8)"><use href="#bsTree"/><use id="bsL2" href="#bsLights" visibility="hidden"/></g>
+      <rect id="bsDark" x="-20" y="-20" width="440" height="340" fill="#070b1c" opacity=".7" mask="url(#bsMask)" visibility="hidden"/>
+      <ellipse cx="200" cy="279" rx="76" ry="7" fill="#000" opacity=".16"/>
+      <g id="bsGifts" visibility="hidden"></g>
+      <g class="peng" id="bsPeng">
+        <g id="bsWave"><path d="M142 190 C132 176 122 158 116 144 C113 137 106 137 104 145 C101 161 107 185 119 203 C125 209 132 213 138 215Z" fill="#1c1f26"/><path d="M110 146 C107 160 110 178 118 194" stroke="#3b414c" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
+        <path d="M257 196 C276 200 293 209 302 219 C305 224 301 227 294 225 C279 221 263 215 253 210Z" fill="#1c1f26"/>
+        <path d="M200 94 C236 94 258 118 261 150 C263 170 262 184 266 204 C272 238 256 272 200 273 C144 272 128 238 134 204 C138 184 137 170 139 150 C142 118 164 94 200 94Z" fill="#1c1f26"/>
+        <path d="M150 150 C150 126 164 106 186 99" stroke="#3b414c" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M141 214 C142 236 152 256 168 266" stroke="#30353f" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M200 95 L200 120" stroke="#2c313a" stroke-width="1.6"/>
+        <ellipse cx="200" cy="224" rx="49" ry="49" fill="#f8fafc"/>
+        <path d="M155 240 C166 266 234 266 245 240 C240 262 222 272 200 272 C178 272 160 262 155 240Z" fill="#e3e9f0"/>
+        <path d="M200 128 C194 113 183 106 170 107 C154 109 146 125 146 146 C146 167 153 183 167 191 L233 191 C247 183 254 167 254 146 C254 125 246 109 230 107 C217 106 206 113 200 128Z" fill="#f8fafc"/>
+        <path d="M189 110 C194 116 206 116 211 110 C207 120 203 128 200 134 C197 128 193 120 189 110Z" fill="#7d8591" opacity=".45"/>
+        <path d="M153 136 C154 124 160 116 168 112" stroke="#e1e7ee" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M169 125 C175 116 185 114 193 119 C185 118 177 120 171 127Z" fill="#1c1f26"/><path d="M231 125 C225 116 215 114 207 119 C215 118 223 120 229 127Z" fill="#1c1f26"/>
+        <g transform="rotate(7 181 147)"><ellipse cx="181" cy="147" rx="9.8" ry="13.5" fill="#0f1116"/><ellipse cx="181" cy="153" rx="6.5" ry="5" fill="#2a3240"/><ellipse cx="184.5" cy="140.5" rx="3.8" ry="4.8" fill="#fff"/><circle cx="177.5" cy="154" r="1.7" fill="#fff" opacity=".9"/></g>
+        <g transform="rotate(-7 219 147)"><ellipse cx="219" cy="147" rx="9.8" ry="13.5" fill="#0f1116"/><ellipse cx="219" cy="153" rx="6.5" ry="5" fill="#2a3240"/><ellipse cx="222.5" cy="140.5" rx="3.8" ry="4.8" fill="#fff"/><circle cx="215.5" cy="154" r="1.7" fill="#fff" opacity=".9"/></g>
+        <path d="M192 167 C194 178 206 178 208 167 C204 171 196 171 192 167Z" fill="#e8909f"/>
+        <path d="M187 160 C191 153 209 153 213 160 C213 166 206 170 200 171 C194 170 187 166 187 160Z" fill="#f6b73c"/>
+        <path d="M191 159 C195 155 205 155 209 159 C204 158 196 158 191 159Z" fill="#ffd97f"/>
+        <path d="M190 168 C194 179 206 179 210 168" stroke="#e3a334" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <g id="bsMuffs">
+          <path d="M151 120 C152 103 172 95 200 95 C228 95 248 103 249 120" stroke="#2f8a40" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <path d="M156 115 C160 104 178 99 200 99 C222 99 240 104 244 115" stroke="#4fae5b" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M172 102 C180 99 190 98 200 98" stroke="#8fd696" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <g transform="rotate(-14 148 130)"><rect x="138" y="115" width="20" height="30" rx="10" fill="#4aa556"/><rect x="141" y="117" width="14" height="26" rx="7" fill="#6cc277"/><ellipse cx="145" cy="124" rx="2.6" ry="5" fill="#a7e2ad"/></g>
+          <g transform="rotate(14 252 130)"><rect x="242" y="115" width="20" height="30" rx="10" fill="#4aa556"/><rect x="245" y="117" width="14" height="26" rx="7" fill="#5cb767"/><ellipse cx="249" cy="124" rx="2.6" ry="5" fill="#93d79a"/></g>
+        </g>
+        <g id="bsHat" visibility="hidden" transform="translate(200 0) scale(1.1 1) translate(-200 -14)">
+          <path d="M152 121 C156 86 182 60 212 59 C240 58 259 78 268 112 C257 95 245 88 233 93 C241 104 246 112 248 121 Z" fill="#d7263d"/>
+          <path d="M212 59 C240 58 259 78 268 112 C257 95 245 88 233 93 C228 80 221 68 212 59Z" fill="#a8182b"/>
+          <path d="M165 112 C170 88 186 72 204 67" stroke="#fff" stroke-width="3" opacity=".22" fill="none" stroke-linecap="round"/>
+          <rect x="148" y="112" width="104" height="17" rx="8.5" fill="#fff"/><path d="M155 117 Q200 111 245 117" stroke="#e3ebf3" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="268" cy="114" r="11" fill="#fff"/><circle cx="271" cy="117" r="7" fill="#e3ebf3"/><circle cx="265" cy="111" r="5" fill="#fff"/>
+        </g>
+        <path d="M202 206 C207 222 213 236 221 251 L228 241 L237 246 C229 229 221 216 215 204Z" fill="#a8182b"/>
+        <path d="M146 184 C170 197 230 197 254 184 C257 190 257 197 253 202 C228 214 172 214 147 202 C143 197 143 190 146 184Z" fill="#d7263d"/>
+        <path d="M149 189 C172 201 228 201 251 189" stroke="#f26b79" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".85"/>
+        <path d="M147 200 C170 211 230 211 253 200" stroke="#a8182b" stroke-width="2" fill="none" opacity=".7"/>
+        <path d="M186 204 C185 220 184 236 181 253 L195 247 L206 255 C209 237 210 221 210 205Z" fill="#df2a3f"/>
+        <path d="M190 210 C190 226 189 238 187 248" stroke="#f26b79" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>
+        <path d="M233 196 L238 189 L240 193 L245 188 L246 193 L252 190 L249 196 L254 199 L247 201 L246 206 L241 202 L237 206 Z" fill="#2e8b3e"/>
+        <path d="M233 200 L229 206 L233 206 L230 212 L235 210 L236 216 L239 209 L243 208 L238 203Z" fill="#257433"/>
+        <circle cx="229.5" cy="196.5" r="3.5" fill="#c8102e"/><circle cx="235.5" cy="193" r="3.5" fill="#c8102e"/><circle cx="234" cy="200.5" r="3.5" fill="#c8102e"/>
+        <circle cx="228.5" cy="195.4" r="1.1" fill="#fff" opacity=".75"/><circle cx="234.5" cy="191.9" r="1.1" fill="#fff" opacity=".75"/><circle cx="233" cy="199.4" r="1.1" fill="#fff" opacity=".75"/>
+        <path d="M140 266 C129 270 125 279 138 281 L190 281 C195 274 188 266 176 264 C164 263 150 263 140 266Z" fill="#f4b223"/><path d="M138 281 L190 281 C192 278 190 274 186 272 L146 275Z" fill="#d9951a"/>
+        <path d="M150 269 L146 279 M162 267 L160 280 M174 266 L174 280" stroke="#d9951a" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M260 266 C271 270 275 279 262 281 L210 281 C205 274 212 266 224 264 C236 263 250 263 260 266Z" fill="#f4b223"/><path d="M262 281 L210 281 C208 278 210 274 214 272 L254 275Z" fill="#d9951a"/>
+        <path d="M250 269 L254 279 M238 267 L240 280 M226 266 L226 280" stroke="#d9951a" stroke-width="1.6" stroke-linecap="round"/>
+        <g id="bsMug" visibility="hidden">
+          <path d="M96 124 q-8 0 -8 6 q0 6 8 6" stroke="#b02a35" stroke-width="3.4" fill="none"/>
+          <rect x="94" y="114" width="22" height="25" rx="4" fill="#c8323c"/><rect x="97" y="114" width="5" height="25" fill="#de5560" opacity=".6"/>
+          <ellipse cx="105" cy="114" rx="11" ry="3.2" fill="#6b3b22"/><ellipse cx="105" cy="113.4" rx="7" ry="1.6" fill="#fff" opacity=".85"/>
+          <path d="M101 108 q-5 -7 0 -13 q5 -6 0 -12" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".85"><animate attributeName="opacity" values=".85;.2;.85" dur="2.6s" repeatCount="indefinite"/></path>
+          <path d="M109 108 q-4 -6 0 -10" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"><animate attributeName="opacity" values=".2;.8;.2" dur="2.6s" repeatCount="indefinite"/></path>
+          <path d="M106 140 C109 132 119 131 123 137 C122 144 114 148 107 147Z" fill="#1c1f26"/>
+        </g>
       </g>
+      <g id="bsFall"></g>
       <rect id="signPost" x="318" y="210" width="5" height="56" fill="#7a4e2d"/>
       <rect id="signRect" x="272" y="170" width="98" height="40" rx="8" fill="#fff" stroke="#d7263d" stroke-width="3"/>
       <text x="321" y="182" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="10" fill="#5b6576">Now with</text>
       <text id="signName" x="321" y="198" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="14" fill="#d7263d">Nobody yet</text>
+      <polygon id="bsCone" fill="url(#bsBeam)" visibility="hidden"/>
+      <ellipse id="bsPool" fill="url(#bsWarm)" visibility="hidden"/>
     </svg>
+
       </div>
       <div class="face back" id="faceBack" aria-label="Footprint map of every steal">
         <svg id="fmap" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Neighborhood map with penguin footprints between houses"></svg>
@@ -322,7 +372,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
   <div class="updrow"><button type="button" class="btn small ghost" id="updBtn">Check for updates</button></div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.34 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.35 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -848,7 +898,7 @@ const ORN_SHAPE={round:['M37 22a28 28 0 1 1 -0.01 0Z',49],tear:['M37 20C52 34 64
  bell:['M37 20c13 0 19 10 20 22l2 22c1 6 5 8 7 10H8c2-2 6-4 7-10l2-22C18 30 24 20 37 20Z',47],
  star:['M37 18l8.6 17.8 19.4 2.6-14.2 13.4 3.6 19.2L37 61.6 19.6 71l3.6-19.2L9 38.4l19.4-2.6Z',48],
  diamond:['M37 18L63 50 37 82 11 50Z',50],coal:['M20 34c6-10 26-12 36-4 9 7 11 22 6 33-6 12-28 16-40 8-11-7-10-26-2-37Z',51]};
-let boardView='board';const APP_VER='v2.34';
+let boardView='board';const APP_VER='v2.35';
 const ornHr=t=>+new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}).format(new Date(t))%24;
 const ornGap=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?` ${m%60} min`:''}`};
 function computeOrns(){
@@ -923,7 +973,50 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-rulelink]'))re
   li.scrollIntoView({behavior:'smooth',block:'center'});li.classList.remove('flash');void li.offsetWidth;li.classList.add('flash')});
 function maybeRuleNotice(){try{if(!game||store.get('ph-rule')===RULE_ID||document.querySelector('.ov.on'))return;$('#ovRule').classList.add('on')}catch(e){}}
 $('#ruleOk').addEventListener('click',()=>{store.set('ph-rule',RULE_ID);$('#ovRule').classList.remove('on')});
-function render(){renderStatus();refreshMap();setTimeout(maybeRuleNotice,400);if(boardView==='orns')renderOrns();renderBoard();renderFeed();renderFams();if(chartObj&&$('#ovChart').classList.contains('on')){renderChartChips();drawChart(false)}}
+/* ---------- banner scenes by time of day (Central time) ---------- */
+let bsScene='',bsRaf=0;
+const bsFl=(n,o)=>Array.from({length:n},(_,i)=>`<circle cx="${(i*73)%400}" cy="${(i*41)%150+8}" r="${i%3?1.5:2.2}" fill="#fff" opacity="${o}"/>`).join('');
+const bsGift=(x,y,w,h,c,r)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c}"/><rect x="${x+w/2-3}" y="${y}" width="6" height="${h}" fill="${r}"/><rect x="${x}" y="${y+h/2-3}" width="${w}" height="6" fill="${r}"/><path d="M${x+w/2} ${y}c-10-10-14 0 0 0c10-10 14 0 0 0" stroke="${r}" stroke-width="3" fill="none"/>`;
+const BS_FROST=Array.from({length:14},(_,i)=>`<path d="M${20+i*28} ${246+(i%3)*10}l2-4 2 4-2 4z" fill="#fff"><animate attributeName="opacity" values="0;1;0" dur="2.2s" begin="${(i*0.3).toFixed(1)}s" repeatCount="indefinite"/></path>`).join('');
+const BS_GIFTS=bsGift(78,250,30,26,'#2e8b3e','#f4c430')+bsGift(104,262,22,16,'#4a7fe0','#fff')+bsGift(58,266,18,13,'#a855c7','#ffd34d')+bsGift(330,252,30,26,'#d7263d','#fff')+bsGift(276,264,22,15,'#f4c430','#d7263d');
+const BS_FALL=Array.from({length:26},(_,i)=>{const x=(i*53)%400,d=(5+i%4).toFixed(1),b=(i*0.37%5).toFixed(2);return `<circle cx="${x}" cy="-10" r="${i%3?1.8:2.6}" fill="#fff" opacity=".9"><animate attributeName="cy" values="-10;300" dur="${d}s" begin="-${b}s" repeatCount="indefinite"/><animate attributeName="cx" values="${x};${x+14};${x}" dur="${d}s" begin="-${b}s" repeatCount="indefinite"/></circle>`}).join('');
+const BS={
+  morning:{sky:'#fde3d3',ground:'#f8f3f1',deco:'<rect x="-20" y="150" width="440" height="90" fill="#fdd0b8"/><circle cx="318" cy="112" r="32" fill="#ffb88a" opacity=".35"/><circle cx="318" cy="112" r="22" fill="#ffb88a"/>',back:BS_FROST,mug:1},
+  day:{sky:'#dff0ff',ground:'#f4f8fc',deco:'<circle cx="336" cy="52" r="31" fill="#ffd25c" opacity=".25"/><circle cx="336" cy="52" r="22" fill="#ffd25c"/>'+bsFl(7,.9)},
+  dusk:{sky:'#e9a6a4',ground:'#efe2df',deco:'<rect x="-20" y="120" width="440" height="120" fill="#f6c39e"/><rect x="-20" y="190" width="440" height="50" fill="#fbd9a7"/>',lights:1},
+  evening:{sky:'#1e2a4d',ground:'#c3cfe2',deco:bsFl(16,.85)+'<circle cx="330" cy="54" r="16" fill="#fff6d6"/><circle cx="337" cy="49" r="14" fill="#1e2a4d"/>',lights:1,bright:1},
+  heist:{sky:'#2a3a63',ground:'#eef3f9',deco:bsFl(8,.9)+'<g fill="#d8e2ee"><ellipse cx="90" cy="262" rx="30" ry="4"/><ellipse cx="300" cy="256" rx="36" ry="4"/><ellipse cx="200" cy="290" rx="60" ry="5"/></g>',dark:1,bright:1},
+  xmas:{sky:'#24345f',ground:'#dde6f2',deco:bsFl(10,.6),lights:1,hat:1,gifts:1,fall:1,bright:1}};
+function bsKey(){
+  try{const q=new URLSearchParams(location.search).get('scene');if(q&&BS[q])return q}catch(e){}
+  const t=now();if(t>=FREEZE_START&&t<FREEZE_END)return 'xmas';
+  const h=ornHr(t);return h<6?'heist':h<11?'morning':h<16?'day':h<19?'dusk':'evening';
+}
+function bsFlash(){
+  cancelAnimationFrame(bsRaf);if(bsScene!=='heist')return;
+  const SRC=[430,118],t0=performance.now(),still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step=n=>{const t=still?2:(n-t0)/1000;
+    const cx=200+165*Math.sin(t*0.42)+(still?0:6*Math.sin(t*2.7)+3*Math.sin(t*5.1)),cy=258+6*Math.sin(cx/70)+(still?0:3*Math.sin(t*1.9));
+    const rx=40+Math.hypot(SRC[0]-cx,SRC[1]-cy)*0.05,ry=rx*0.3;
+    for(const [id,k] of [['#bsMpool',1],['#bsPool',1.05]]){const e=$(id);if(!e)return;e.setAttribute('cx',cx.toFixed(1));e.setAttribute('cy',cy.toFixed(1));e.setAttribute('rx',(rx*k).toFixed(1));e.setAttribute('ry',(ry*k).toFixed(1))}
+    const p=`${SRC[0]},${SRC[1]-6} ${SRC[0]},${SRC[1]+6} ${(cx+rx*0.92).toFixed(1)},${(cy+ry*0.3).toFixed(1)} ${(cx-rx*0.92).toFixed(1)},${(cy-ry*0.3).toFixed(1)}`;
+    $('#bsMcone').setAttribute('points',p);$('#bsCone').setAttribute('points',p);
+    if(!still&&bsScene==='heist'&&!document.hidden)bsRaf=requestAnimationFrame(step)};
+  bsRaf=requestAnimationFrame(step);
+}
+function applyScene(force){
+  try{const k=bsKey();if(!$('#bsSvg')||(k===bsScene&&!force))return;bsScene=k;const c=BS[k];
+    $('#bsSky').setAttribute('fill',c.sky);$('#bsGround').setAttribute('fill',c.ground);
+    $('#bsSkyDeco').innerHTML=c.deco;$('#bsBack').innerHTML=c.back||'';$('#bsGifts').innerHTML=c.gifts?BS_GIFTS:'';$('#bsFall').innerHTML=c.fall?BS_FALL:'';
+    const vis=(id,on)=>$(id).setAttribute('visibility',on?'visible':'hidden');
+    vis('#bsL1',c.lights);vis('#bsL2',c.lights);vis('#bsMuffs',!c.hat);vis('#bsHat',c.hat);vis('#bsMug',c.mug);vis('#bsGifts',c.gifts);
+    vis('#bsDark',c.dark);vis('#bsCone',c.dark);vis('#bsPool',c.dark);
+    $('#bsPeng').classList.toggle('bright',!!c.bright);bsFlash();
+  }catch(e){console.error(e)}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){applyScene();bsFlash()}});
+applyScene(true);
+function render(){applyScene();renderStatus();refreshMap();setTimeout(maybeRuleNotice,400);if(boardView==='orns')renderOrns();renderBoard();renderFeed();renderFams();if(chartObj&&$('#ovChart').classList.contains('on')){renderChartChips();drawChart(false)}}
 
 function banner(t){const b=$('#banner');b.textContent=t;b.style.display=t?'block':'none'}
 async function refresh(full){
@@ -1145,7 +1238,7 @@ $('#signOut').addEventListener('click',()=>{if(pending!=='signout'){pending='sig
 
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(teams.length||logs.length)renderStatus()});
 setInterval(()=>{if(document.visibilityState==='visible')refresh()},30000);
-setInterval(()=>{renderStatus();renderBoard();refreshMap();if(boardView==='orns')renderOrns()},60000);
+setInterval(()=>{applyScene();renderStatus();renderBoard();refreshMap();if(boardView==='orns')renderOrns()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
 if(game){$('#gate').hidden=true;refresh(true).then(()=>{if(isAdmin())loadUsage();if(game&&!token&&!isAdmin())openJoin()})}else showGate();
 }
