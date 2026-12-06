@@ -1,0 +1,26 @@
+The Great Penguin Heist
+Copyright (c) 2026 Barry MacDonald. All rights reserved.
+
+Created by Barry MacDonald (github.com/barrymacd). This includes the game
+design and rules, the artwork, the app code (index.html) and the database
+setup (setup.sql).
+
+Personal use is free. You may use, copy and modify this software, free of
+charge, for personal and non-commercial purposes, such as running the game
+for your own neighborhood, family, friends, school or community group, as
+long as this copyright notice and this license stay in every copy, including
+modified versions.
+
+Commercial use needs permission. You may not, without prior written
+permission from Barry MacDonald:
+  - sell, license or rent this software or the game;
+  - charge for access to it, or for setting it up or hosting it for others;
+  - publish it, or a modified version of it, as a paid app, subscription or
+    service; or
+  - include it in any product or service that is sold or makes money.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT
+OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
