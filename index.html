@@ -176,6 +176,9 @@ label.f{display:grid;gap:6px;font-weight:700}
 .ptr.ready .ptr-i{transform:rotate(180deg)}
 .ptr.spin .ptr-i{animation:ptrspin .8s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
+.post.xkeep{border:2px solid #d7263d;background:linear-gradient(180deg,#fff7f7,#f6fff7)}
+.post.xkeep .ruling{background:#e9f7ec;border-color:#9fd4aa;color:#1d5b2c}
+.post.xkeep .pt{color:#b21e30}
 
 [hidden]{display:none!important}
 #board .row{cursor:pointer}#board .row:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -373,7 +376,7 @@ label.f{display:grid;gap:6px;font-weight:700}
       <li id="ruleDisplay"><b>Back on display within 1 hour.</b> After a steal, the penguin has to be set up in your yard within 1 hour. If it isn't, the steal points are forfeited. (The hour is not for strategy, but for family convenience. If you have the penguin, display it.)</li>
       <li>Steals are open 24/7 unless stated below.</li>
       <li>No steal-backs: if your penguin gets stolen, you can't take it back from that family on the steal date or the next date. Stolen on the 5th means you can steal it back starting 12:00am on the 7th. If another family steals it first, you're free to go after them.</li>
-      <li>Christmas freeze: no stealing from 10pm Christmas Eve to 6am Dec 26.</li>
+      <li>Christmas freeze: no stealing from 10pm Christmas Eve to 6am Dec 26. Whoever has the penguin when the freeze starts is the <b>Christmas Keeper</b>: they get +2 points automatically (for the Dec 25 and Dec 26 yard photos) and the Christmas Keeper ornament. Yard photos pause during the freeze, and freeze hours don't count toward time held.</li>
       <li>The game starts Nov 30 as soon as the starting yard is set.</li>
       <li>The game ends at 12:00 noon on Dec 31.</li></ul></div>
   </div>
@@ -390,7 +393,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
   <div class="updrow"><button type="button" class="btn small ghost" id="updBtn">Check for updates</button></div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.39 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.40 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -513,7 +516,9 @@ const TZ='America/Chicago';
 const PTS={steal:3,daily:1,raider:-2};
 const SAMEDAY_FROM_SEQ=34; // yard photos after this post earn nothing on the same date as the steal
 const FREEZE_START=Date.parse('2026-12-25T04:00:00Z'); // Dec 24 10pm CST
-const FREEZE_END=Date.parse('2026-12-26T12:00:00Z');   // Dec 26 6am CST
+const FREEZE_END=Date.parse('2026-12-26T12:00:00Z');
+const frozenMs=(a,b)=>Math.max(0,Math.min(b,FREEZE_END)-Math.max(a,FREEZE_START)); // hold clock pauses during the freeze
+const isKeeper=l=>l.type==='award'&&/^Christmas Keeper/.test(l.ruling||'');   // Dec 26 6am CST
 const GAME_OPEN=Date.parse('2026-11-30T06:00:00Z');    // Nov 30 12am CST; play starts with the first yard photo after this
 const GAME_END=Date.parse('2026-12-31T18:00:00Z');     // Dec 31 12pm CST
 const AV={
@@ -625,12 +630,12 @@ function compute(){
   const asc=[...logs].sort((a,b)=>a.seq-b.seq),end=Math.min(now(),GAME_END);
   let holder=null,since=0,lock=null,acq=null;
   const first=asc.find(l=>l.type==='start'),startAt=first?Math.max(first.at,GAME_OPEN):null;
-  const addHold=(team,a,b)=>{if(startAt==null||!s[team])return;const x=Math.max(a,startAt),y=Math.min(b,end);if(y>x)s[team].hold+=y-x};
+  const addHold=(team,a,b)=>{if(startAt==null||!s[team])return;const x=Math.max(a,startAt),y=Math.min(b,end);if(y>x)s[team].hold+=y-x-frozenMs(x,y)};
   for(const l of asc){
     const S=l.voided?null:s[l.team_id],R=l.voided?null:s[l.raider_id];
     if(l.type==='steal'&&S){S.pts+=(l.points!=null?+l.points:PTS.steal);S.steals++;mark(l.team_id,'steal',l)}
     if(l.type==='daily'){l.sameDay=l.seq>SAMEDAY_FROM_SEQ&&acq==='steal'&&l.team_id===holder&&dayOf(l.at)===dayOf(since);if(S&&!l.sameDay){S.pts+=PTS.daily;S.daily++;mark(l.team_id,'yard photo',l)}}
-    if(l.type==='award'&&S){S.pts+=(+l.points||0);mark(l.team_id,'commissioner ruling',l)}
+    if(l.type==='award'&&S){S.pts+=(+l.points||0);mark(l.team_id,isKeeper(l)?'Christmas Keeper':'commissioner ruling',l)}
     if(l.type==='caught'){if(S)S.catches++;if(R){R.pts+=PTS.raider;R.caught++;mark(l.raider_id,'caught',l)}}
     if(l.type==='steal'||l.type==='start'){if(holder)addHold(holder,since,l.at);lock=(l.type==='steal'&&holder&&holder!==l.team_id)?{victim:holder,thief:l.team_id,until:unlockAt(l.at)}:null;holder=l.team_id;since=l.at;acq=l.type}
   }
@@ -659,7 +664,7 @@ function renderStatus(){
   $('#holderAv').innerHTML=holder?avatar(t?.avatar,52):'';
   $('#holderAddr').innerHTML=t&&t.address?`${esc(t.address)} · <a href="${esc(mapUrl(t.address,1))}" target="_blank" rel="noopener">Directions</a>`:'';
   fitSign(holder?tName(holder):'Nobody yet');
-  $('#held').textContent=!holder?'Waiting for the starting yard.':startAt==null?'Play starts once the starting yard is set.':`Held for ${hrs(Math.min(n,GAME_END)-Math.max(since,startAt))} · since ${when(Math.max(since,startAt))}`;
+  $('#held').textContent=!holder?'Waiting for the starting yard.':startAt==null?'Play starts once the starting yard is set.':`Held for ${hrs(Math.min(n,GAME_END)-Math.max(since,startAt)-frozenMs(Math.max(since,startAt),Math.min(n,GAME_END)))} · since ${when(Math.max(since,startAt))}${n>=FREEZE_START&&n<FREEZE_END?' · hold clock paused for Christmas':''}`;
   const ph=$('#phase');ph.className='chip';let p;
   if(n<GAME_OPEN)p=`Game starts Nov 30 · in ${dur(GAME_OPEN-n)}`;
   else if(startAt==null&&n<GAME_END)p='Waiting for the starting yard · no steals yet';
@@ -690,7 +695,7 @@ function label(l){
   if(l.type==='note')return ['Commissioner\'s note','','zero'];
   if(l.type==='steal'){const p=l.points!=null?+l.points:PTS.steal;return [`${esc(tName(l.team_id))} stole the penguin`,`${p>=0?'+':''}${p}`,p>0?'plus':p<0?'minus':'zero']}
   if(l.type==='daily')return [`${esc(tName(l.team_id))} yard photo`,`+${PTS.daily}`,'plus'];
-  if(l.type==='award'){const p=+l.points||0;return [`${esc(tName(l.team_id))} · commissioner ruling`,`${p>=0?'+':''}${p}`,p>=0?'plus':'minus']}
+  if(l.type==='award'){const p=+l.points||0;return [`${esc(tName(l.team_id))} · ${isKeeper(l)?'Christmas Keeper':'commissioner ruling'}`,`${p>=0?'+':''}${p}`,p>=0?'plus':'minus']}
   if(l.type==='start'){const n=tName(l.team_id);return [`It starts in ${esc(n)}${/s$/i.test(n)?"'":"'s"} yard`,'0','zero']}
   return [`${esc(tName(l.raider_id))} caught by ${esc(tName(l.team_id))}`,`${PTS.raider}`,'minus'];
 }
@@ -708,7 +713,7 @@ function renderFeed(){
     const th=thumbs.get(l.id),mayDel=isAdmin()||(me&&l.player_id===me.player_id);
     const canAdd=isAdmin()||(myTeam()&&(l.team_id===myTeam()||l.raider_id===myTeam()));
     const pic=l.photo===false?`<div class="nophoto"><span>No photo yet</span>${canAdd?`<button class="btn small" data-addphoto="${esc(l.id)}">${addingPhoto===l.id?'Uploading…':'Add photo'}</button>`:''}</div>`:th?`<button class="phbtn" data-full="${esc(l.id)}" aria-label="Open full photo"><img alt="Proof photo" src="${esc(th)}"></button>`:th===''?`<button class="phbtn tap" data-full="${esc(l.id)}">Tap to view photo</button>`:`<span>Loading photo…</span>`;
-    return `<article class="post${isNewPost(l)?' isnew':''}" data-id="${esc(l.id)}"><div class="ph">${pic}</div><div class="pb"><div class="pt">${isNewPost(l)?'<span class="newtag">New</span> ':''}${title}<span class="badge ${cls}">${esc(b)}</span></div>${l.ruling?`<div class="ruling">${esc(l.ruling)}${/display/i.test(l.ruling)?` <button type="button" class="rlink" data-rulelink>See the new rule&nbsp;&rarr;</button>`:''}</div>`:''}${l.note?`<div>${esc(l.note)}</div>`:''}<div class="meta">${esc(when(l.at))} · posted by ${esc(nick(l.player_id))}</div>${mayDel?`<button class="del" data-del="${esc(l.id)}">${pending===l.id?'Tap again to delete':'Delete'}</button>`:''}${isAdmin()&&l.type!=='start'?` <button class="del" data-void="${esc(l.id)}">${l.voided?'Restore points':pending==='v:'+l.id?'Tap again to void points':'Void points'}</button>`:''}${socialHtml(l)}</div></article>`;
+    return `<article class="post${isNewPost(l)?' isnew':''}${isKeeper(l)?' xkeep':''}" data-id="${esc(l.id)}"><div class="ph">${pic}</div><div class="pb"><div class="pt">${isNewPost(l)?'<span class="newtag">New</span> ':''}${title}<span class="badge ${cls}">${esc(b)}</span></div>${l.ruling?`<div class="ruling">${esc(l.ruling)}${/display/i.test(l.ruling)?` <button type="button" class="rlink" data-rulelink>See the new rule&nbsp;&rarr;</button>`:''}</div>`:''}${l.note?`<div>${esc(l.note)}</div>`:''}<div class="meta">${esc(when(l.at))} · ${isKeeper(l)?'automatic Christmas bonus':`posted by ${esc(nick(l.player_id))}`}</div>${mayDel?`<button class="del" data-del="${esc(l.id)}">${pending===l.id?'Tap again to delete':'Delete'}</button>`:''}${isAdmin()&&l.type!=='start'?` <button class="del" data-void="${esc(l.id)}">${l.voided?'Restore points':pending==='v:'+l.id?'Tap again to void points':'Void points'}</button>`:''}${socialHtml(l)}</div></article>`;
   }).join('')+(!onlyNew&&logs.length>showN?`<div style="grid-column:1/-1;text-align:center"><button class="btn ghost" id="moreBtn">Show ${Math.min(10,logs.length-showN)} more</button></div>`:'');
   document.querySelectorAll('[data-cin]').forEach(i=>{const d=drafts.get(i.dataset.cin);if(d)i.value=d});
   if(io)document.querySelectorAll('#feed .post[data-id]').forEach(el=>io.observe(el));
@@ -783,9 +788,9 @@ function mShade(hex,p){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,
 function mapData(){
   const asc=[...logs].filter(l=>l.type==='start'||l.type==='steal').sort((a,b)=>a.seq-b.seq);
   const moves=[],count={},hold={};let cur=null,since=0;const end=Math.min(now(),GAME_END);
-  for(const l of asc){if(l.team_id===cur)continue;if(cur){moves.push({from:cur,to:l.team_id,at:l.at});hold[cur]=(hold[cur]||0)+Math.max(0,l.at-since)}
+  for(const l of asc){if(l.team_id===cur)continue;if(cur){moves.push({from:cur,to:l.team_id,at:l.at});hold[cur]=(hold[cur]||0)+Math.max(0,l.at-since-frozenMs(since,l.at))}
     cur=l.team_id;since=l.at;count[cur]=(count[cur]||0)+1}
-  if(cur)hold[cur]=(hold[cur]||0)+Math.max(0,end-since);
+  if(cur)hold[cur]=(hold[cur]||0)+Math.max(0,end-since-frozenMs(since,end));
   return {moves,holder:cur,count,hold};
 }
 function mapLayout(){
@@ -915,14 +920,14 @@ const ORN_DEFS=[
  ['comeback','Comeback Kid','Biggest climb after going below zero','trending-up','tear'],
  ['coal','Lump of Coal','Most times caught','mood-sad','coal',1],
  ['duck','Sitting Duck','Most times stolen from','target','tear',1],
- ['keep','Christmas Keeper','Holds it through the freeze','gift','bell',0,'Decided Dec 26, 6am'],
+ ['keep','Christmas Keeper','Holds it through the freeze. Freeze hours don\'t count toward time held or other ornaments.','gift','bell',0,'Decided Dec 24, 10pm'],
  ['box','Boxing Day Bandit','First steal after the freeze','box','diamond',0,'Opens Dec 26, 6am'],
  ['buzz','Final Buzzer','Last steal before noon Dec 31','alarm','round',0,'Locks in Dec 31, noon']];
 const ORN_SHAPE={round:['M37 22a28 28 0 1 1 -0.01 0Z',49],tear:['M37 20C52 34 64 50 64 61a27 27 0 0 1 -54 0C10 50 22 34 37 20Z',58],
  bell:['M37 20c13 0 19 10 20 22l2 22c1 6 5 8 7 10H8c2-2 6-4 7-10l2-22C18 30 24 20 37 20Z',47],
  star:['M37 18l8.6 17.8 19.4 2.6-14.2 13.4 3.6 19.2L37 61.6 19.6 71l3.6-19.2L9 38.4l19.4-2.6Z',48],
  diamond:['M37 18L63 50 37 82 11 50Z',50],coal:['M20 34c6-10 26-12 36-4 9 7 11 22 6 33-6 12-28 16-40 8-11-7-10-26-2-37Z',51]};
-let boardView='board';const APP_VER='v2.39';
+let boardView='board';const APP_VER='v2.40';
 const ornHr=t=>+new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}).format(new Date(t))%24;
 const ornGap=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?` ${m%60} min`:''}`};
 function computeOrns(){
@@ -934,7 +939,7 @@ function computeOrns(){
     cur=l.team_id;since=l.at}
   if(cur)holds.push({team:cur,a:since,b:Math.max(since,n),live:true});
   let x=null;for(const f of thefts)if(ok(f.team)&&(!x||f.gap<x.gap))x=f;if(x)R.hot={team:x.team,stat:`${ornGap(x.gap)} after the last steal`};
-  x=null;for(const h of holds)if(ok(h.team)&&(!x||h.b-h.a>x.b-x.a))x=h;if(x)R.grip={team:x.team,stat:x.live&&n<GAME_END?`${hrs(x.b-x.a)} and counting`:hrs(x.b-x.a)};
+  const hl=h=>h.b-h.a-frozenMs(h.a,h.b);x=null;for(const h of holds)if(ok(h.team)&&(!x||hl(h)>hl(x)))x=h;if(x)R.grip={team:x.team,stat:x.live&&n<GAME_END?`${hrs(hl(x))} and counting`:hrs(hl(x))};
   x=null;for(const tm of teams){const v=C.s[tm.id]?.hold||0;if(v>0&&(!x||v>x.v))x={team:tm.id,v}}if(x)R.mara={team:x.team,stat:`${hrs(x.v)} total`};
   const pl=k=>(b,u)=>`${b} ${u}${b>1?'s':''}`;
   lead('mid',thefts.filter(f=>ornHr(f.at)<6),b=>pl()(b,'steal'));
@@ -956,7 +961,7 @@ function computeOrns(){
     if(low<0&&cur-low>0&&(!x||cur-low>x.climb))x={team:tm.id,climb:cur-low,low,cur}}
   if(x)R.comeback={team:x.team,stat:`Up ${x.climb} from −${-x.low} to ${x.cur}`};
   const t0=now();
-  if(t0>=FREEZE_END){x=holds.find(h=>h.a<=FREEZE_START&&h.b>=FREEZE_END&&ok(h.team));if(x)R.keep={team:x.team,stat:'Held it all Christmas'}}
+  x=asc.find(l=>isKeeper(l)&&!l.voided&&ok(l.team_id));if(x)R.keep={team:x.team_id,stat:'Frozen with the penguin for Christmas'};
   x=thefts.find(f=>f.at>=FREEZE_END&&ok(f.team));if(x)R.box={team:x.team,stat:when(x.at)};
   if(t0>=GAME_END){x=[...thefts].reverse().find(f=>f.at<GAME_END&&ok(f.team));if(x)R.buzz={team:x.team,stat:when(x.at)}}
   return R;
