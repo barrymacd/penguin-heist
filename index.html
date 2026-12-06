@@ -404,7 +404,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
   <div class="updrow"><button type="button" class="btn small ghost" id="updBtn">Check for updates</button></div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.42 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.43 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -780,7 +780,7 @@ function drawChart(animate){
   const todayMid=GAME_OPEN+Math.floor((Math.max(n,GAME_OPEN)-GAME_OPEN)/DAY)*DAY,MAX=Math.min(GAME_END,todayMid+2*DAY);
   const dark=matchMedia('(prefers-color-scheme: dark)').matches,grid=dark?'#303030':'#e7e7e7',ink=dark?'#9c9c9c':'#666666',ring=dark?'#182740':'#ffffff';
   const fD=new Intl.DateTimeFormat('en-US',{timeZone:TZ,month:'short',day:'numeric'}),fT=new Intl.DateTimeFormat('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-  const sets=teams.map(t=>{const e=(ev[t.id]||[]).filter(p=>p.x>=GAME_OPEN);const pts=[{x:GAME_OPEN,y:0,k:null},...e];pts.push({x:endAt,y:pts[pts.length-1].y,k:null});const c=teamColor(t.id);
+  const sets=teams.map(t=>{const st=Math.max(GAME_OPEN,+t.joined||GAME_OPEN),e=(ev[t.id]||[]).filter(p=>p.x>=GAME_OPEN);const pts=[{x:Math.min(st,e.length?e[0].x:st,endAt),y:0,k:null},...e];pts.push({x:endAt,y:pts[pts.length-1].y,k:null});const c=teamColor(t.id);
     return{label:t.name,data:pts,hidden:!chartVis.has(t.id),borderColor:c,backgroundColor:c,cubicInterpolationMode:'monotone',borderWidth:2,pointStyle:'circle',pointBorderColor:ring,pointBorderWidth:1.5,pointRadius:pts.map(p=>p.k?4:0),pointHoverRadius:pts.map(p=>p.k?6:0),pointHitRadius:pts.map(p=>p.k?10:0)}});
   if(chartObj)chartObj.destroy();
   chartObj=new Chart($('#ptsChart'),{type:'line',data:{datasets:sets},options:{animation:animate?undefined:false,responsive:true,maintainAspectRatio:false,parsing:{xAxisKey:'x',yAxisKey:'y'},interaction:{mode:'nearest',intersect:true},
@@ -938,7 +938,7 @@ const ORN_SHAPE={round:['M37 22a28 28 0 1 1 -0.01 0Z',49],tear:['M37 20C52 34 64
  bell:['M37 20c13 0 19 10 20 22l2 22c1 6 5 8 7 10H8c2-2 6-4 7-10l2-22C18 30 24 20 37 20Z',47],
  star:['M37 18l8.6 17.8 19.4 2.6-14.2 13.4 3.6 19.2L37 61.6 19.6 71l3.6-19.2L9 38.4l19.4-2.6Z',48],
  diamond:['M37 18L63 50 37 82 11 50Z',50],coal:['M20 34c6-10 26-12 36-4 9 7 11 22 6 33-6 12-28 16-40 8-11-7-10-26-2-37Z',51]};
-let boardView='board';const APP_VER='v2.42';
+let boardView='board';const APP_VER='v2.43';
 const ornHr=t=>+new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}).format(new Date(t))%24;
 const ornGap=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?` ${m%60} min`:''}`};
 function computeOrns(){
