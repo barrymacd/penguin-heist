@@ -256,6 +256,17 @@ label.f{display:grid;gap:6px;font-weight:700}
       <g id="bsBack"></g>
       <use href="#bsTree" x="52" y="214"/><use id="bsL1" href="#bsLights" x="52" y="214" visibility="hidden"/>
       <g transform="translate(350 208) scale(.8)"><use href="#bsTree"/><use id="bsL2" href="#bsLights" visibility="hidden"/></g>
+      <g id="bsCrawler" visibility="hidden">
+        <g id="bsCTrail" fill="none" stroke="#c9d4e2" stroke-width="5" stroke-linecap="round" opacity=".55"></g>
+        <ellipse id="bsCShadow" rx="26" ry="2.6" fill="#000" opacity=".22"/>
+        <g stroke="#0a0d14" stroke-linecap="round" stroke-linejoin="round" fill="none"><path id="bsCFarLeg" stroke-width="6.5"/><path id="bsCFarArm" stroke-width="5"/></g>
+        <path id="bsCTorso" fill="#141a26"/><path id="bsCPack" fill="#1b2232"/>
+        <g stroke="#161c29" stroke-linecap="round" stroke-linejoin="round" fill="none"><path id="bsCNearLeg" stroke-width="7"/></g>
+        <ellipse id="bsCBootF" rx="4.6" ry="2.4" fill="#0b0e15"/><ellipse id="bsCBootN" rx="5" ry="2.6" fill="#0d1018"/>
+        <circle id="bsCHead" r="5.6" fill="#141a26"/><path id="bsCBeanie" fill="#0c1018"/><circle id="bsCPom" r="1.7" fill="#0c1018"/><path id="bsCFace" fill="none" stroke="#2b3447" stroke-width="1"/>
+        <g stroke="#1a2131" stroke-linecap="round" stroke-linejoin="round" fill="none"><path id="bsCNearArm" stroke-width="5.4"/></g>
+        <circle id="bsCHandN" r="2.4" fill="#0f131c"/><circle id="bsCHandF" r="2.1" fill="#0a0d14"/>
+      </g>
       <rect id="bsDark" x="-20" y="-20" width="440" height="340" fill="#070b1c" opacity=".7" mask="url(#bsMask)" visibility="hidden"/>
       <ellipse cx="200" cy="279" rx="76" ry="7" fill="#000" opacity=".16"/>
       <g id="bsGifts" visibility="hidden"></g>
@@ -272,8 +283,8 @@ label.f{display:grid;gap:6px;font-weight:700}
         <path d="M189 110 C194 116 206 116 211 110 C207 120 203 128 200 134 C197 128 193 120 189 110Z" fill="#7d8591" opacity=".45"/>
         <path d="M153 136 C154 124 160 116 168 112" stroke="#e1e7ee" stroke-width="3" fill="none" stroke-linecap="round"/>
         <path d="M169 125 C175 116 185 114 193 119 C185 118 177 120 171 127Z" fill="#1c1f26"/><path d="M231 125 C225 116 215 114 207 119 C215 118 223 120 229 127Z" fill="#1c1f26"/>
-        <g transform="rotate(7 181 147)"><ellipse cx="181" cy="147" rx="9.8" ry="13.5" fill="#0f1116"/><ellipse cx="181" cy="153" rx="6.5" ry="5" fill="#2a3240"/><ellipse cx="184.5" cy="140.5" rx="3.8" ry="4.8" fill="#fff"/><circle cx="177.5" cy="154" r="1.7" fill="#fff" opacity=".9"/></g>
-        <g transform="rotate(-7 219 147)"><ellipse cx="219" cy="147" rx="9.8" ry="13.5" fill="#0f1116"/><ellipse cx="219" cy="153" rx="6.5" ry="5" fill="#2a3240"/><ellipse cx="222.5" cy="140.5" rx="3.8" ry="4.8" fill="#fff"/><circle cx="215.5" cy="154" r="1.7" fill="#fff" opacity=".9"/></g>
+        <g transform="rotate(7 181 147)"><ellipse cx="181" cy="147" rx="9.8" ry="13.5" fill="#0f1116"/><ellipse cx="181" cy="153" rx="6.5" ry="5" fill="#2a3240"/><ellipse id="bsHl1" cx="184.5" cy="140.5" rx="3.8" ry="4.8" fill="#fff"/><circle cx="177.5" cy="154" r="1.7" fill="#fff" opacity=".9"/></g>
+        <g transform="rotate(-7 219 147)"><ellipse cx="219" cy="147" rx="9.8" ry="13.5" fill="#0f1116"/><ellipse cx="219" cy="153" rx="6.5" ry="5" fill="#2a3240"/><ellipse id="bsHl2" cx="222.5" cy="140.5" rx="3.8" ry="4.8" fill="#fff"/><circle cx="215.5" cy="154" r="1.7" fill="#fff" opacity=".9"/></g>
         <path d="M192 167 C194 178 206 178 208 167 C204 171 196 171 192 167Z" fill="#e8909f"/>
         <path d="M187 160 C191 153 209 153 213 160 C213 166 206 170 200 171 C194 170 187 166 187 160Z" fill="#f6b73c"/>
         <path d="M191 159 C195 155 205 155 209 159 C204 158 196 158 191 159Z" fill="#ffd97f"/>
@@ -404,7 +415,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
   <div class="updrow"><button type="button" class="btn small ghost" id="updBtn">Check for updates</button></div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.43 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.44 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -891,7 +902,7 @@ function mapWalk(gs,stagger){
 function setFlip(on){
   mapOn=on;$('#scene').classList.toggle('flipped',on);const b=$('#flipBtn');b.setAttribute('aria-pressed',String(on));
   b.setAttribute('aria-label',on?'Flip back to the penguin':'Flip to the footprint map');
-  if(on){mapVB=null;mapSay('');try{renderMap(true)}catch(e){console.error(e)}}else mapTimers.forEach(clearTimeout);
+  if(on){mapVB=null;mapSay('');try{renderMap(true)}catch(e){console.error(e)}}else{mapTimers.forEach(clearTimeout);bsFlash()}
 }
 function refreshMap(){if(!mapOn||mapTimers.length)return;const {moves,holder}=mapData();if(moves.length+'|'+holder+'|'+teams.map(t=>t.id+t.name).join()!==mapSig){try{renderMap(false)}catch(e){console.error(e)}}}
 (function initMap(){
@@ -938,7 +949,7 @@ const ORN_SHAPE={round:['M37 22a28 28 0 1 1 -0.01 0Z',49],tear:['M37 20C52 34 64
  bell:['M37 20c13 0 19 10 20 22l2 22c1 6 5 8 7 10H8c2-2 6-4 7-10l2-22C18 30 24 20 37 20Z',47],
  star:['M37 18l8.6 17.8 19.4 2.6-14.2 13.4 3.6 19.2L37 61.6 19.6 71l3.6-19.2L9 38.4l19.4-2.6Z',48],
  diamond:['M37 18L63 50 37 82 11 50Z',50],coal:['M20 34c6-10 26-12 36-4 9 7 11 22 6 33-6 12-28 16-40 8-11-7-10-26-2-37Z',51]};
-let boardView='board';const APP_VER='v2.43';
+let boardView='board';const APP_VER='v2.44';
 const ornHr=t=>+new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}).format(new Date(t))%24;
 const ornGap=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?` ${m%60} min`:''}`};
 function computeOrns(){
@@ -1037,6 +1048,38 @@ function bsKey(){
   const t=now();if(t>=FREEZE_START&&t<FREEZE_END)return 'xmas';
   const h=ornHr(t);return h<6?'heist':h<11?'morning':h<16?'day':h<19?'dusk':'evening';
 }
+/* heist-hours crawler: a figure army-crawls behind the penguin and freezes when the flashlight comes near */
+const BC={x:-60,phase:0,last:0,frozen:0,flat:0,trail:[]};let bsOnScreen=true;
+const bcP=(x,y)=>`${x.toFixed(1)} ${y.toFixed(1)}`;
+function bcIk(ax,ay,tx,ty,l1,l2,bend){let dx=tx-ax,dy=ty-ay,d=Math.hypot(dx,dy);const m=l1+l2-0.01;if(d>m){tx=ax+dx/d*m;ty=ay+dy/d*m;dx=tx-ax;dy=ty-ay;d=m}
+  const a=Math.acos(Math.max(-1,Math.min(1,(l1*l1+d*d-l2*l2)/(2*l1*d)))),g=Math.atan2(dy,dx)+bend*a;return [ax+Math.cos(g)*l1,ay+Math.sin(g)*l1]}
+function bsCrawl(now,pcx,prx,still){
+  const S=20,V=10,dt=BC.last?Math.min(.05,(now-BC.last)/1000):0;BC.last=now;const gy=x=>241+1.5*Math.sin(x/37),A=(id,k,v)=>{const e=$(id);if(e)e.setAttribute(k,v)};
+  if(still){BC.x=60;BC.flat=1}
+  const near=Math.abs(pcx-(BC.x+14))<prx+46;
+  BC.frozen=near?1:Math.max(0,BC.frozen-dt*1.4);BC.flat+=((near||still?1:0)-BC.flat)*Math.min(1,dt*5||1);
+  const go=!still&&BC.frozen<0.05;if(go){BC.x+=V*dt;BC.phase+=V*dt/(2*S)}
+  if(BC.x>460){BC.x=-80;BC.trail=[]}
+  const x=BC.x,ph=BC.phase%1,sw=ph<0.5,u=sw?ph/0.5:(ph-0.5)/0.5,lift=1-BC.flat;
+  const hipX=x,hipY=gy(x)-4.2-0.8*Math.sin(BC.phase*Math.PI*4)*lift,shX=hipX+27,shY=hipY-3.2*lift-0.6,gr=gy(x)+2.2;
+  const hx=(a,uu)=>a?shX-S*0.45+S*uu:shX+S*0.55-S*uu,fx=(a,uu)=>a?hipX-36+S*0.6*uu:hipX-36+S*0.6-S*0.6*uu;
+  const hnX=hx(sw,u),hfX=hx(!sw,u),hnY=gr-(sw?Math.sin(u*Math.PI)*3.5*lift:0),hfY=gr-(!sw?Math.sin(u*Math.PI)*3*lift:0),fnX=fx(!sw,u),ffX=fx(sw,u);
+  const [enx,eny]=bcIk(shX,shY,hnX,hnY,11.5,11,1),[efx,efy]=bcIk(shX+1.5,shY-0.8,hfX,hfY,11,10.5,1),[knx,kny]=bcIk(hipX,hipY,fnX,gr-1,14,14,-1),[kfx,kfy]=bcIk(hipX+1,hipY-0.8,ffX,gr-1.2,13.5,13.5,-1);
+  A('#bsCNearArm','d',`M${bcP(shX,shY)} L${bcP(enx,eny)} L${bcP(hnX,hnY)}`);A('#bsCFarArm','d',`M${bcP(shX+1.5,shY-0.8)} L${bcP(efx,efy)} L${bcP(hfX,hfY)}`);
+  A('#bsCNearLeg','d',`M${bcP(hipX,hipY)} L${bcP(knx,kny)} L${bcP(fnX,gr-1)}`);A('#bsCFarLeg','d',`M${bcP(hipX+1,hipY-0.8)} L${bcP(kfx,kfy)} L${bcP(ffX,gr-1.2)}`);
+  A('#bsCHandN','cx',hnX+1.5);A('#bsCHandN','cy',hnY);A('#bsCHandF','cx',hfX+1.5);A('#bsCHandF','cy',hfY);
+  A('#bsCBootN','cx',fnX-3);A('#bsCBootN','cy',gr);A('#bsCBootF','cx',ffX-3);A('#bsCBootF','cy',gr-0.6);
+  const tp=-4.8,bt=4.2;
+  A('#bsCTorso','d',`M${bcP(hipX-3,hipY+bt-1)} C${bcP(hipX+6,hipY+bt+0.6)} ${bcP(shX-6,shY+bt+0.8)} ${bcP(shX+2,shY+bt-0.6)} C${bcP(shX+5,shY+2)} ${bcP(shX+4,shY+tp)} ${bcP(shX-1,shY+tp+0.4)} C${bcP(shX-9,shY+tp-0.6)} ${bcP(hipX+8,hipY+tp-1.2)} ${bcP(hipX-2,hipY+tp+0.2)} C${bcP(hipX-6,hipY)} ${bcP(hipX-6,hipY+3)} ${bcP(hipX-3,hipY+bt-1)}Z`);
+  A('#bsCPack','d',`M${bcP(hipX+8,hipY+tp-1)} C${bcP(hipX+10,hipY+tp-5.5)} ${bcP(shX-8,shY+tp-5.5)} ${bcP(shX-5,shY+tp-0.6)} Z`);
+  const hdX=shX+8.5,hdY=shY-4.6*lift+2.6*BC.flat;A('#bsCHead','cx',hdX);A('#bsCHead','cy',hdY);
+  A('#bsCBeanie','d',`M${bcP(hdX-5.8,hdY-0.6)} C${bcP(hdX-5.6,hdY-7.6)} ${bcP(hdX+4.6,hdY-7.8)} ${bcP(hdX+5.6,hdY-1.6)} L${bcP(hdX+5.4,hdY-0.2)} L${bcP(hdX-5.8,hdY+0.4)}Z`);
+  A('#bsCPom','cx',hdX-3.4);A('#bsCPom','cy',hdY-6.6);A('#bsCFace','d',`M${bcP(hdX+5.2,hdY+0.4)} C${bcP(hdX+6.2,hdY+2.4)} ${bcP(hdX+4.8,hdY+4.6)} ${bcP(hdX+2.6,hdY+5.2)}`);
+  A('#bsCShadow','cx',hipX+12);A('#bsCShadow','cy',gr+0.8);
+  if(go&&(!BC.trail.length||x-BC.trail[BC.trail.length-1][0]>3)){BC.trail.push([x+10,gr+1.4]);if(BC.trail.length>40)BC.trail.shift()}
+  const tr=$('#bsCTrail');if(tr)tr.innerHTML=BC.trail.length>1?`<path d="M${BC.trail.map(p=>bcP(p[0],p[1])).join(' L')}"/>`:'';
+  const look=Math.max(-1,Math.min(1,(x-200)/180));A('#bsHl1','cx',184.5+look*1.6);A('#bsHl2','cx',222.5+look*1.6);
+}
 function bsFlash(){
   cancelAnimationFrame(bsRaf);if(bsScene!=='heist')return;
   const SRC=[430,118],t0=performance.now(),still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1046,7 +1089,8 @@ function bsFlash(){
     for(const [id,k] of [['#bsMpool',1],['#bsPool',1.05]]){const e=$(id);if(!e)return;e.setAttribute('cx',cx.toFixed(1));e.setAttribute('cy',cy.toFixed(1));e.setAttribute('rx',(rx*k).toFixed(1));e.setAttribute('ry',(ry*k).toFixed(1))}
     const p=`${SRC[0]},${SRC[1]-6} ${SRC[0]},${SRC[1]+6} ${(cx+rx*0.92).toFixed(1)},${(cy+ry*0.3).toFixed(1)} ${(cx-rx*0.92).toFixed(1)},${(cy-ry*0.3).toFixed(1)}`;
     $('#bsMcone').setAttribute('points',p);$('#bsCone').setAttribute('points',p);
-    if(!still&&bsScene==='heist'&&!document.hidden)bsRaf=requestAnimationFrame(step)};
+    try{bsCrawl(n,cx,rx,still)}catch(e){}
+    if(!still&&bsScene==='heist'&&!document.hidden&&bsOnScreen&&!mapOn)bsRaf=requestAnimationFrame(step)};
   bsRaf=requestAnimationFrame(step);
 }
 function applyScene(force){
@@ -1055,11 +1099,12 @@ function applyScene(force){
     $('#bsSkyDeco').innerHTML=c.deco;$('#bsBack').innerHTML=c.back||'';$('#bsGifts').innerHTML=c.gifts?BS_GIFTS:'';$('#bsFall').innerHTML=c.fall?BS_FALL:'';
     const vis=(id,on)=>$(id).setAttribute('visibility',on?'visible':'hidden');
     vis('#bsL1',c.lights);vis('#bsL2',c.lights);vis('#bsMuffs',!c.hat);vis('#bsHat',c.hat);vis('#bsMug',c.mug);vis('#bsGifts',c.gifts);
-    vis('#bsDark',c.dark);vis('#bsBoardXmas',k==='xmas');vis('#bsCone',c.dark);vis('#bsPool',c.dark);
+    vis('#bsDark',c.dark);vis('#bsCrawler',c.dark);if(!c.dark){const a=$('#bsHl1'),b=$('#bsHl2');if(a)a.setAttribute('cx',184.5);if(b)b.setAttribute('cx',222.5)}vis('#bsBoardXmas',k==='xmas');vis('#bsCone',c.dark);vis('#bsPool',c.dark);
     $('#bsPeng').classList.toggle('bright',!!c.bright);bsFlash();
   }catch(e){console.error(e)}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){applyScene();bsFlash()}});
+try{new IntersectionObserver(es=>{const v=es.some(e=>e.isIntersecting);if(v!==bsOnScreen){bsOnScreen=v;if(v)bsFlash()}}).observe($('#scene'))}catch(e){}
 applyScene(true);
 /* ---------- Heist Count scoreboard (top right of the banner) ---------- */
 let hcLast=null;
