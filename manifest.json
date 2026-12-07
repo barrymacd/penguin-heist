@@ -1,0 +1,9 @@
+{
+  "name": "The Great Penguin Heist",
+  "short_name": "Penguin Heist",
+  "description": "Steal the penguin, show it off, most points wins. Created by Barry MacDonald.",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [{ "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }]
+}
