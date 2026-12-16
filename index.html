@@ -251,6 +251,46 @@ label.f{display:grid;gap:6px;font-weight:700}
 .hr-sheet{position:absolute;left:8px;right:8px;top:calc(14px + env(safe-area-inset-top));bottom:calc(14px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;border-radius:26px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35);transform:translateY(105%);transition:transform .55s cubic-bezier(.2,.9,.2,1);background:#fff}
 .hr-ov.on .hr-sheet{transform:none}
 .hr-sheet iframe{border:0;width:100%;height:100%;display:block}
+.pv{background:linear-gradient(180deg,#fff,#f3f7ff);border:2px solid #c9dafc;border-radius:20px;padding:16px;margin:0 0 14px;box-shadow:0 6px 16px rgba(29,39,51,.06)}
+.pv[hidden]{display:none}
+.pv .hd{display:flex;align-items:center;gap:8px;font:800 12px Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#3a5bd0}
+.pv .hd .pin{margin-left:auto;font-size:11px;background:#e3ebff;color:#3a5bd0;border-radius:99px;padding:2px 8px;letter-spacing:0;text-transform:none}
+.pv h3{font:700 21px Fredoka,sans-serif;margin:8px 0 6px;color:var(--ink);line-height:1.15}
+.pv .rr{background:#fff;border:1px solid #dbe3f3;border-radius:14px;padding:10px 12px;margin:8px 0}
+.pv .rr.new{border:2px solid #3a5bd0;background:#f5f8ff}
+.pv .rl{font:800 11.5px Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
+.pv .rr.new .rl{color:#3a5bd0}
+.pv q{display:block;font-weight:600;font-size:14.5px;line-height:1.4;color:var(--ink)}
+.pv .why{background:#fff7e0;color:#6b4e00;border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;line-height:1.4;margin:10px 0 8px}
+.pv .meta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.pv .chip{font-weight:700;font-size:12.5px;background:#fff;border:1px solid #dbe3f3;border-radius:99px;padding:4px 10px;color:var(--soft)}
+.pv .prog{display:flex;gap:5px;margin:2px 0 6px}.pv .prog i{flex:1;height:9px;border-radius:99px;background:#e6ebf5}.pv .prog i.v{background:#3a5bd0}
+.pv .pl{font-weight:700;font-size:13px;color:var(--soft);margin-bottom:12px}
+.pv .vb{display:block;width:100%;border:0;border-radius:14px;background:#3a5bd0;color:#fff;font:700 17px Fredoka,sans-serif;padding:13px;box-shadow:0 6px 14px rgba(58,91,208,.3);cursor:pointer}
+.pv .done{display:flex;gap:10px;align-items:center;background:#eaf8ef;border-radius:14px;padding:11px 13px;font-weight:700;font-size:15px;color:#1b6b3a}
+.pv .res{border-radius:16px;padding:14px;text-align:center;font-size:15px;line-height:1.4}
+.pv .res b{display:block;font:700 24px Fredoka,sans-serif;margin-bottom:4px}
+.pv .res.pass{background:#eaf8ef;color:#1b6b3a}.pv .res.fail{background:#f4f1ea;color:#6b5a2e}.pv .res.wait{background:#fff7e0;color:#6b4e00;margin-bottom:12px}
+.pv .res.pass b+b,.pv .res b.inl{display:inline;font:inherit;font-weight:800}
+.pv small.anon{display:block;margin-top:10px;color:var(--soft);font-size:12.5px;line-height:1.35}
+.vs-ov{position:fixed;inset:0;background:rgba(10,20,35,.55);display:flex;align-items:flex-end;justify-content:center;z-index:60;padding:10px}
+.vs{background:#fff;border-radius:24px;width:min(520px,100%);padding:20px 18px 18px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.vs .grab{width:42px;height:5px;border-radius:9px;background:#d8dde6;margin:-6px auto 12px}
+.vs .step{font:800 12px Nunito,sans-serif;color:#3a5bd0;letter-spacing:.08em;text-transform:uppercase}
+.vs h3{font:700 23px Fredoka,sans-serif;margin:6px 0 4px;color:var(--ink)}
+.vs p{margin:0 0 12px;color:var(--soft);font-size:15px;line-height:1.4}
+.vs .yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+.vs .yn button{border-radius:18px;padding:18px 10px;text-align:center;font:700 22px Fredoka,sans-serif;border:3px solid transparent;cursor:pointer}
+.vs .yn .y{background:#eaf8ef;color:#1b6b3a}.vs .yn .n{background:#fdeef0;color:#b3202f}
+.vs .yn button:active{border-color:currentColor}
+.vs .yn small{display:block;font:700 12.5px Nunito,sans-serif;margin-top:4px;opacity:.8}
+.vs .lock{display:flex;gap:10px;align-items:flex-start;background:#fff7e0;color:#7a5600;border-radius:14px;padding:10px 12px;font-weight:700;font-size:13.5px;line-height:1.35;margin-bottom:12px}
+.vs .btn2{display:block;width:100%;border:0;border-radius:14px;background:#3a5bd0;color:#fff;font:700 18px Fredoka,sans-serif;padding:14px;cursor:pointer}
+.vs .ghost{display:block;width:100%;text-align:center;margin-top:10px;font-weight:700;font-size:14px;color:var(--soft);background:none;border:0;cursor:pointer}
+.vs .big{font-size:54px;text-align:center;margin:4px 0}
+#kidCatchWrap.kc{display:flex;gap:10px;align-items:flex-start;background:#eaf8ef;border:2px solid #2e9e5b;border-radius:14px;padding:12px}
+#kidCatchWrap[hidden]{display:none}
+#kidCatchWrap small{display:block;color:#1b6b3a;font-weight:700;margin-top:2px}
 
 [hidden]{display:none!important}
 #board .row{cursor:pointer}#board .row:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -444,6 +484,7 @@ label.f{display:grid;gap:6px;font-weight:700}
 <section class="band alt"><div class="wrap">
   <h2>Heist feed</h2>
   <div class="news" id="newsBar" hidden><span id="newsTxt"></span><button class="btn small" type="button" id="newsBtn">Show only new</button></div>
+  <div class="pv" id="pollCard" hidden></div>
   <div class="feed" id="feed"><div class="empty">No points logged yet.</div></div>
 </div></section>
 
@@ -457,7 +498,7 @@ label.f{display:grid;gap:6px;font-weight:700}
       <li>Every point needs a photo. Caught teams, be good sports and pose.</li>
       <li>Each phone joins one family with that family's PIN and can only post for that family.</li></ul></div>
     <div class="rule"><h3>What counts as caught</h3><ul>
-      <li>Someone from the home is physically outside, sees you and calls you out before you're in the vehicle.</li>
+      <li id="ruleCatchWho">Someone from the home is physically outside, sees you and calls you out before you're in the vehicle.</li>
       <li>If any raider is still outside when they're called out, the whole raid is caught.</li>
       <li>Tapping on the window doesn't count.</li>
       <li>Doorbell or security footage by itself is not a catch, but screenshots can be used to validate a catch if the thieves didn't stick around for a photo.</li>
@@ -480,6 +521,7 @@ label.f{display:grid;gap:6px;font-weight:700}
   <div class="players" id="players" hidden>
     <h3>Owner tools</h3>
     <div class="usage" id="usage"><b>Free plan usage</b><div id="usageBody" class="note">Tap refresh to check.</div><button class="linkbtn" type="button" id="usageBtn">Refresh usage</button></div>
+    <div class="usage" id="pollAdm" hidden><b>Family vote</b><div id="pollAdmBody" class="note"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><button class="btn small ghost" type="button" id="pollClose">Close vote now</button><input type="datetime-local" id="pollTo" style="font:inherit;padding:6px;border-radius:10px;border:1px solid var(--line)"><button class="btn small ghost" type="button" id="pollExt">Extend to this time</button></div></div>
     <div class="usage" id="seenBox"><b>Last seen</b> <span class="note">(only you can see this)</span><div id="seenBody" class="note">Tap refresh to check.</div><button class="linkbtn" type="button" id="seenBtn">Refresh last seen</button></div>
     <form class="addf cnform" id="cnForm"><label class="f">Post a commissioner's note<textarea id="cnText" maxlength="1000" rows="3" placeholder="Shows in the feed for everyone, with no points attached."></textarea></label><button class="btn small" type="submit" id="cnGo">Post note</button></form>
     <div id="plist"></div>
@@ -493,7 +535,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <label class="sw"><input type="checkbox" id="nfQuiet" checked><span class="knob" aria-hidden="true"></span><span class="swt"><b>Quiet at night</b><small>Nothing from 10pm to 7am. It'll be waiting in the feed.</small></span></label>
   </div>
   <div class="updrow"><button type="button" class="btn small ghost" id="updBtn">Check for updates</button></div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.55 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v2.56 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -515,6 +557,7 @@ label.f{display:grid;gap:6px;font-weight:700}
       <label class="f">Other family<select id="other"></select></label>
     </div>
     <p class="note" id="dailyNote" hidden style="font-size:15px;color:var(--ink)"><b>No point today.</b> Yard photos start earning points the day after a steal. You can still post it.</p>
+    <label class="kid kc" id="kidCatchWrap" hidden><input type="checkbox" id="kidCatch"><span><b>Someone under 18 made this catch.</b><small>Required since the family vote passed. No adult catches.</small></span></label>
     <label class="kid" id="kidWrap"><input type="checkbox" id="kid"><span><b>A 7th grader was on this raid.</b></span></label>
     <label class="f"><span id="photoLbl">Photo (required)</span><input type="file" id="photo" accept="image/*"></label>
     <input type="file" id="addPhotoIn" accept="image/*" hidden>
@@ -1033,7 +1076,7 @@ const ORN_SHAPE={round:['M37 22a28 28 0 1 1 -0.01 0Z',49],tear:['M37 20C52 34 64
  bell:['M37 20c13 0 19 10 20 22l2 22c1 6 5 8 7 10H8c2-2 6-4 7-10l2-22C18 30 24 20 37 20Z',47],
  star:['M37 18l8.6 17.8 19.4 2.6-14.2 13.4 3.6 19.2L37 61.6 19.6 71l3.6-19.2L9 38.4l19.4-2.6Z',48],
  diamond:['M37 18L63 50 37 82 11 50Z',50],coal:['M20 34c6-10 26-12 36-4 9 7 11 22 6 33-6 12-28 16-40 8-11-7-10-26-2-37Z',51]};
-let boardView='board';const APP_VER='v2.55';
+let boardView='board';const APP_VER='v2.56';
 const ornHr=t=>+new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}).format(new Date(t))%24;
 const ornGap=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?` ${m%60} min`:''}`};
 /* On a Roll: Central calendar days; Dec 25 (freeze) doesn't break a streak. */
@@ -1426,7 +1469,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 const type=()=>document.querySelector('input[name=type]:checked').value;
 function syncForm(){
   $('#fCaught').style.display=type()==='caught'?'grid':'none';
-  $('#kidWrap').hidden=type()!=='steal';
+  $('#kidWrap').hidden=type()!=='steal';$('#kidCatchWrap').hidden=!(type()==='caught'&&kidCatchRule());
   {const c=compute(),tm=isAdmin()?$('#team').value:myTeam();$('#dailyNote').hidden=!(type()==='daily'&&c.acq==='steal'&&c.holder===tm&&dayOf(c.since)===dayOf(now()))}
   $('#photoLbl').textContent=isAdmin()?'Photo (optional for owner posts; the family can add it later)':'Photo (required)';
   $('#forPick').hidden=!isAdmin();$('#forFixed').hidden=isAdmin();
@@ -1446,7 +1489,7 @@ $('#openLog').addEventListener('click',()=>{
 });
 $('#photo').addEventListener('change',()=>{const f=$('#photo').files[0],p=$('#prev');if(f){p.src=URL.createObjectURL(f);p.style.display='block'}else p.style.display='none'});
 
-function signedIn(res){token=res.token;store.set('ph-token',token);me={player_id:res.player_id,team_id:res.team_id,nickname:''};closeAll();refresh()}
+function signedIn(res){token=res.token;store.set('ph-token',token);me={player_id:res.player_id,team_id:res.team_id,nickname:''};closeAll();refresh();loadPoll()}
 $('#joinList').addEventListener('click',e=>{
   const b=e.target.closest('[data-pick]');if(!b)return;picked=b.dataset.pick;
   document.querySelectorAll('.jbtn').forEach(x=>x.classList.toggle('pick',x===b));
@@ -1503,12 +1546,13 @@ $('#logForm').addEventListener('submit',async e=>{
   e.preventDefault();const t=type(),f=$('#photo').files[0];
   if(!f&&!isAdmin()){$('#err').textContent='Add a photo. Every point needs proof.';return}
   if(t==='steal'&&!$('#kid').checked){$('#err').textContent='A 7th grader has to be on every raid.';return}
+  if(t==='caught'&&kidCatchRule()&&!$('#kidCatch').checked){$('#err').textContent='Only someone under 18 can make a catch now. Check the box if a kid made this one.';return}
   const btn=$('#sendBtn');btn.disabled=true;btn.textContent='Posting…';$('#err').textContent='';
   try{
     let data=null,thumb=null;
     if(f){({data,thumb}=await fitPhoto(f));}
 
-    const common={p_game:game,p_type:t,p_other:t==='caught'?$('#other').value:null,p_role:document.querySelector('input[name=role]:checked').value,p_note:$('#noteIn').value,p_photo:data,p_thumb:thumb,p_kid:t==='steal'&&$('#kid').checked};
+    const common={p_game:game,p_type:t,p_other:t==='caught'?$('#other').value:null,p_role:document.querySelector('input[name=role]:checked').value,p_note:$('#noteIn').value,p_photo:data,p_thumb:thumb,p_kid:(t==='steal'&&$('#kid').checked)||(t==='caught'&&$('#kidCatch').checked)};
     const id=isAdmin()?await rpc('admin_post_entry',{...common,p_admin:admin,p_team:$('#team').value}):await rpc('post_entry',{...common,p_token:token});
     if(id&&data){thumbs.set(id,thumb);idb.set('t:'+id,thumb);idb.set('f:'+id,data)}
     closeAll();$('#logForm').reset();$('#prev').style.display='none';syncForm();refresh();
@@ -1596,6 +1640,64 @@ async function loadUsage(){
   }catch(err){B.textContent=err.message}
 }
 $('#usageBtn').addEventListener('click',loadUsage);
+/* Family vote (v2.56). The server records THAT a family voted, never how. */
+let POLL=null,pollBusy=false;
+const kidCatchRule=()=>!!(POLL&&POLL.slug==='kid-catches'&&POLL.status==='passed'&&POLL.decided&&now()>=POLL.decided);
+const pollWhen=ms=>new Date(ms).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:TZ});
+async function loadPoll(){if(!game)return;try{POLL=await rpc('poll_state',{p_game:game,p_token:token||''})}catch(e){return}renderPoll()}
+function renderPoll(){
+  const C=$('#pollCard'),p=POLL;
+  if(!p){C.hidden=true;$('#pollAdm').hidden=true;return}
+  const ch=new Date(p.closes).toLocaleString('en-US',{hour:'numeric',minute:'2-digit',timeZone:TZ}).replace(':00',''),closeTxt=`Voting closes ${ch==='12 PM'?'noon':ch} ${new Date(p.closes).toLocaleDateString('en-US',{weekday:'short',timeZone:TZ})}, or when all votes are cast`;
+  const prog=`<div class="prog">${Array.from({length:p.eligible},(_,k)=>`<i class="${k<p.voted?'v':''}"></i>`).join('')}</div><div class="pl">${p.voted} of ${p.eligible} families have voted · all ${p.eligible} needed${p.excluded?` · ${esc(p.excluded)} (commissioner) ${/s$/.test(p.excluded)?'are':'is'} sitting this one out`:''}</div>`;
+  const rules=`<div class="rr"><div class="rl">Current rule as written</div><q>Someone from the home is physically outside, sees you and calls you out before you're in the vehicle.</q></div>
+   <div class="rr new"><div class="rl">Proposed change</div><q>Someone <b>under 18</b> present in the home (kids visiting are eligible) is physically outside, sees you and calls you out before you're in the vehicle. <b>No adult catches.</b></q></div>`;
+  let h='';
+  if(p.status==='open'){
+    const late=now()>=p.closes;
+    h=`<div class="hd">🗳️ Family vote<span class="pin">📌 Pinned</span></div><h3>${esc(p.title)}</h3>${rules}
+     <div class="why">⚖️ Changing a rule in the middle of the game takes a <b>unanimous</b> vote. <b>All ${p.eligible} families</b> need to vote, and every vote has to be yes. If it passes, it starts <b>the moment the last vote is in</b>.</div>
+     <div class="meta"><span class="chip">One vote per family</span><span class="chip">Anonymous</span><span class="chip">⏰ ${esc(closeTxt)}</span></div>${prog}`;
+    if(late)h+=`<div class="res wait"><b>Still open</b>${p.voted} of ${p.eligible} families have voted, and all ${p.eligible} are needed. Voting stays open, and the commissioner will decide what's next.</div>`;
+    if(p.mine_excluded)h+=`<div class="done" style="background:#eef2fb;color:#3a5bd0">🧑‍⚖️ Your family is sitting this one out as commissioner.</div>`;
+    else if(p.mine_voted)h+=`<div class="done">✅ Your family has voted. Results when the last vote is in.</div><small class="anon">Your choice wasn't saved with your family's name.</small>`;
+    else if(!(token&&me&&me.team_id))h+=`<button class="vb" type="button" data-pjoin="1">Join your family to vote</button>`;
+    else h+=`<button class="vb" type="button" data-pvote="1">Vote for your family</button><small class="anon">The app records <b>that</b> your family voted, never <b>how</b>. No one sees totals until it closes, not even the commissioner.</small>`;
+  }else{
+    const all=p.voted>=p.eligible;
+    h=`<div class="hd">🗳️ Family vote · closed</div><h3>${esc(p.title)}</h3>`+(p.status==='passed'
+     ?`<div class="res pass"><b>Passed ✓</b>All ${p.eligible} families voted, and every vote was yes. <b>In effect since ${esc(pollWhen(p.decided))}:</b> only someone under 18 can make a catch. No adult catches.</div><small class="anon">Only the result is shown. Nobody, including the commissioner, can see how any family voted.</small>`
+     :`<div class="res fail"><b>Rules stay the same</b>${all?`All ${p.eligible} families voted, but it wasn't unanimous.`:`Voting closed before every family voted.`} A mid-game rule change needs every family to agree.</div><small class="anon">Only the result is shown. Nobody can see how any family voted${all?', or how many said no':''}.</small>`);
+  }
+  C.innerHTML=h;C.hidden=false;
+  // rules list + owner tools
+  const rw=$('#ruleCatchWho');if(rw)rw.innerHTML=kidCatchRule()?`Someone <b>under 18</b> present in the home (kids visiting are eligible) is physically outside, sees you and calls you out before you're in the vehicle. <b>No adult catches.</b> <span class="note">(Family vote, ${esc(pollWhen(p.decided))})</span>`:`Someone from the home is physically outside, sees you and calls you out before you're in the vehicle.`;
+  $('#pollAdm').hidden=!isAdmin();
+  if(isAdmin())$('#pollAdmBody').innerHTML=p.status==='open'?`${p.voted} of ${p.eligible} families have voted. Closes ${esc(pollWhen(p.closes))}. Closing early means it doesn't pass.`:`Closed: ${p.status==='passed'?'passed':'did not pass'} (${esc(pollWhen(p.decided))}).`;
+  ['#pollClose','#pollExt','#pollTo'].forEach(s=>$(s).disabled=p.status!=='open');
+}
+function pollSheet(step,choice){
+  document.querySelectorAll('.vs-ov').forEach(x=>x.remove());if(!step)return;
+  const o=document.createElement('div');o.className='vs-ov';const fam=tName(me&&me.team_id);
+  o.innerHTML=`<div class="vs" role="dialog" aria-modal="true"><div class="grab"></div>`+(step===1
+   ?`<div class="step">Step 1 of 2 · ${esc(fam)}</div><h3>${esc(POLL.title)}</h3><p>Only someone <b>under 18</b> (visiting kids count) can make a catch. No adult catches.</p><div class="yn"><button type="button" class="y" data-pc="yes">Yes<small>Kids-only catches</small></button><button type="button" class="n" data-pc="no">No<small>Keep it as is</small></button></div><div class="lock">🔒 Anonymous: the server adds one to the count and marks your family as "voted." Those two are never linked.</div><button type="button" class="ghost" data-px="1">Not now</button>`
+   :`<div class="step">Step 2 of 2</div><div class="big">🗳️</div><h3 style="text-align:center">Lock in <span style="color:${choice?'#1b6b3a':'#b3202f'}">${choice?'YES':'NO'}</span> for ${esc(fam)}?</h3><p style="text-align:center">You can't change it after this, and no one will ever see which way your family voted.</p><p class="err" id="pollErr" style="text-align:center;color:var(--red);min-height:0"></p><button type="button" class="btn2" data-pcast="${choice?1:0}">Cast our vote</button><button type="button" class="ghost" data-pback="1">Go back</button>`)+`</div>`;
+  o.addEventListener('click',async e=>{
+    if(e.target===o||e.target.closest('[data-px]'))return pollSheet(0);
+    const c=e.target.closest('[data-pc]');if(c)return pollSheet(2,c.dataset.pc==='yes');
+    if(e.target.closest('[data-pback]'))return pollSheet(1);
+    const cast=e.target.closest('[data-pcast]');if(cast&&!pollBusy){pollBusy=true;cast.disabled=true;cast.textContent='Casting…';
+      try{POLL=await rpc('poll_vote',{p_game:game,p_token:token,p_poll:POLL.id,p_yes:cast.dataset.pcast==='1'});pollSheet(0);renderPoll();if(kidCatchRule())render()}
+      catch(err){$('#pollErr').textContent=err.message;cast.disabled=false;cast.textContent='Cast our vote';loadPoll()}
+      pollBusy=false}});
+  document.body.appendChild(o)}
+$('#pollCard').addEventListener('click',e=>{if(e.target.closest('[data-pvote]'))pollSheet(1);if(e.target.closest('[data-pjoin]'))openJoin()});
+$('#pollClose').addEventListener('click',async()=>{if(!POLL)return;const b=$('#pollClose');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again: it will NOT pass';setTimeout(()=>{b.dataset.sure='';b.textContent='Close vote now'},4000);return}
+  try{POLL=await rpc('admin_poll',{p_game:game,p_admin:admin,p_poll:POLL.id,p_action:'close'});await loadPoll()}catch(err){banner(err.message)}b.dataset.sure='';b.textContent='Close vote now'});
+$('#pollExt').addEventListener('click',async()=>{if(!POLL)return;const v=$('#pollTo').value;if(!v){banner('Pick a new closing time first.');return}
+  try{await rpc('admin_poll',{p_game:game,p_admin:admin,p_poll:POLL.id,p_action:'extend',p_closes:new Date(v).toISOString()});await loadPoll()}catch(err){banner(err.message)}});
+setInterval(()=>{if(document.visibilityState==='visible')loadPoll()},30000);
+
 /* Last seen (v2.53): a player counts as seen when the app is on screen and they open it, tap, type or scroll. Only a time is stored. */
 let seenAt=0;
 function pingSeen(){try{if(!game||!token||document.visibilityState!=='visible')return;const n=Date.now();if(n-seenAt<60000)return;seenAt=n;rpc('seen',{p_game:game,p_token:token}).catch(()=>{})}catch(e){}}
@@ -1638,16 +1740,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&location.hash.inclu
 $('#ownerOpen').addEventListener('click',()=>open('#ovOwner'));
 $('#ownerForm').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#ownPw').value.trim();
   try{const ok=await rpc('check_admin',{p_game:game,p_admin:pw});if(!ok){$('#oErr').textContent='Wrong owner password.';return}
-    admin=pw;store.set('ph-admin',pw);$('#ownPw').value='';closeAll();render();loadUsage();loadSeen()}catch(err){$('#oErr').textContent=err.message}});
+    admin=pw;store.set('ph-admin',pw);$('#ownPw').value='';closeAll();render();loadUsage();loadSeen();loadPoll()}catch(err){$('#oErr').textContent=err.message}});
 $('#ownerOff').addEventListener('click',()=>{admin=null;store.set('ph-admin',null);render()});
 $('#signOut').addEventListener('click',()=>{if(pending!=='signout'){pending='signout';$('#signOut').textContent='Tap again to sign out';return}
-  pending=null;nfOff();token=null;me=null;store.set('ph-token',null);$('#signOut').textContent='Sign this phone out';render()});
+  pending=null;nfOff();token=null;me=null;store.set('ph-token',null);$('#signOut').textContent='Sign this phone out';render();loadPoll()});
 
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(teams.length||logs.length)renderStatus()});
 setInterval(()=>{if(document.visibilityState==='visible')refresh()},30000);
 setInterval(()=>{applyScene();renderStatus();renderBoard();refreshMap();if(boardView==='orns')renderOrns()},60000);
-let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){refresh(hiddenAt&&Date.now()-hiddenAt>120000);hiddenAt=0}else hiddenAt=Date.now()});
-if(game){$('#gate').hidden=true;refresh(true).then(()=>{pingSeen();if(isAdmin()){loadUsage();loadSeen()}if(game&&!token&&!isAdmin())openJoin()})}else showGate();
+let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){loadPoll();refresh(hiddenAt&&Date.now()-hiddenAt>120000);hiddenAt=0}else hiddenAt=Date.now()});
+if(game){$('#gate').hidden=true;refresh(true).then(()=>{pingSeen();loadPoll();if(isAdmin()){loadUsage();loadSeen()}if(game&&!token&&!isAdmin())openJoin()})}else showGate();
 }
 </script>
 </body>
