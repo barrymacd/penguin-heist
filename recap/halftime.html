@@ -121,6 +121,8 @@ h2{font-size:32px;color:var(--red)}
 .snd.on{color:#d7263d}
 .brand{max-width:52%}
 .tapzones{position:absolute;inset:64px 0 0;display:flex;z-index:10}.tapzones div{flex:1}
+body.paused *,body.paused *::before,body.paused *::after{animation-play-state:paused!important}
+.tapzones,.tapzones div{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 </style></head><body>
 <div class="story" id="story">
   <div class="bars" id="bars"></div>
@@ -243,7 +245,7 @@ document.getElementById('rows').innerHTML=F.map((f,i)=>`<div class="row up d${Ma
 // player
 const slides=[...document.querySelectorAll('.slide')],bars=document.getElementById('bars');
 bars.innerHTML=slides.map(()=>'<i><b></b></i>').join('');
-let cur=-1,timer=null;
+let cur=-1,timer=null,slideStart=0,remain=0,paused=false,held=false,holdT=null;
 function count(el,ms){const to=+el.dataset.count,t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 function go(i){if(i<0)i=0;if(i>=slides.length)return;
   slides.forEach((s,k)=>s.classList.toggle('on',k===i));
@@ -253,8 +255,20 @@ function go(i){if(i<0)i=0;if(i>=slides.length)return;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const x=bars.children[i].firstChild;x.style.transition=`width ${ms}ms linear`;x.style.width='100%'}));
   setTimeout(()=>slides[i].querySelectorAll('[data-count]').forEach(el=>count(el,1600)),500);
   if(slides[i].classList.contains('s7'))setTimeout(()=>slides[i].querySelectorAll('.bar b').forEach(b=>b.style.width=b.dataset.w+'%'),700);
-  clearTimeout(timer);timer=setTimeout(()=>go(cur+1),ms)}
-document.getElementById('tapR').onclick=()=>go(cur+1);document.getElementById('tapL').onclick=()=>go(cur-1);
+  if(paused){paused=false;document.body.classList.remove('paused')}
+  slideStart=performance.now();remain=ms;clearTimeout(timer);timer=setTimeout(()=>go(cur+1),ms)}
+/* hold a finger down to pause, let go to keep playing */
+function pauseRecap(){if(paused||cur<0)return;paused=true;clearTimeout(timer);remain=Math.max(0,remain-(performance.now()-slideStart));
+  const x=bars.children[cur].firstChild,w=x.getBoundingClientRect().width/x.parentNode.getBoundingClientRect().width*100;x.style.transition='none';x.style.width=w+'%';
+  document.body.classList.add('paused');try{sfxTimers.forEach(clearTimeout);sfxTimers=[];if(soundOn)music.pause()}catch(e){}}
+function resumeRecap(){if(!paused)return;paused=false;document.body.classList.remove('paused');slideStart=performance.now();
+  const x=bars.children[cur].firstChild;requestAnimationFrame(()=>{x.style.transition=`width ${remain}ms linear`;x.style.width='100%'});
+  clearTimeout(timer);timer=setTimeout(()=>go(cur+1),remain);try{if(soundOn)music.play().catch(()=>{})}catch(e){}}
+const tz=document.querySelector('.tapzones');
+tz.addEventListener('pointerdown',()=>{held=false;clearTimeout(holdT);holdT=setTimeout(()=>{held=true;pauseRecap()},220)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>tz.addEventListener(ev,()=>{clearTimeout(holdT);if(paused)resumeRecap()}));
+tz.addEventListener('contextmenu',e=>e.preventDefault());
+document.getElementById('tapR').onclick=()=>{if(held){held=false;return}go(cur+1)};document.getElementById('tapL').onclick=()=>{if(held){held=false;return}go(cur-1)};
 
 /* photos come from the game itself, so they stay private */
 const RPC='https://hvmagjyryzhsratcnqfd.supabase.co/rest/v1/rpc/',KEY='sb_publishable_Ly4nnkiwEK_IvMengUtjLg_LTiRMzDf';
