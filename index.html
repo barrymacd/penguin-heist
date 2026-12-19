@@ -321,6 +321,25 @@ label.f{display:grid;gap:6px;font-weight:700}
 .mapMode button.on{background:#1b2230;color:#fff}
 .mapInfo{left:8px;top:44px}
 
+.bvseg button{flex:1}
+.ptsCard{background:#fff;border-radius:18px;padding:12px;border:1px solid #e8ecf1}
+.fs h2{margin:0;font:700 22px Fredoka,sans-serif}.fsh{display:flex;align-items:center;gap:12px}.fsrk{font:800 14px Nunito;color:#6b7280}
+.fst{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.fst div{background:#f4f6f9;border-radius:14px;padding:9px 4px;text-align:center;font:700 11.5px Nunito;color:#6b7280}.fst b{display:block;font:700 20px Fredoka,sans-serif;color:#1b2230}
+.fsg h3{margin:0 0 6px;font:700 15.5px Fredoka,sans-serif}.fsr{display:grid;grid-template-columns:118px 1fr 30px;align-items:center;gap:8px;margin:5px 0;font:700 13px Nunito}
+.fsn{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fsn i{width:9px;height:9px;border-radius:50%;flex:none}
+.fsb{height:9px;background:#eef1f5;border-radius:9px;overflow:hidden}.fsb b{display:block;height:100%;border-radius:9px}.fsc{text-align:right;color:#5d6573;font-weight:800}
+.fsx{margin:0;color:#8a919c;font:600 13px Nunito}
+.fsg.idea{background:#fff8e1;border:1.5px dashed #f2c84b;border-radius:16px;padding:10px 12px}.fsg.idea h3 span{font:800 11px Nunito;color:#a07a00;background:#ffecb0;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.fsi{display:flex;align-items:center;gap:10px;margin:7px 0}.fsi>b{min-width:52px;text-align:center;font:700 18px Fredoka,sans-serif;background:#fff;border-radius:12px;padding:5px 4px}.fsi span{font:800 13.5px Nunito}.fsi small{display:block;font:600 12px Nunito;color:#8a919c}
+
+.lgd{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-top:10px}
+.lgd .lg{display:flex;align-items:center;gap:7px;border:0;background:none;padding:5px 2px;font:700 13px Nunito;color:#1b2230;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgd .lg i{width:12px;height:4px;border-radius:3px;flex:none}.lgd .lg.off{color:#b6bcc6}.lgd .lg.off i{background:#d6dae1!important}
+.lgd .lgall{grid-column:1/-1;justify-self:start;border:0;background:none;font:800 12.5px Nunito;color:#2f6fdc;padding:4px 2px;cursor:pointer}
+.fsrv{display:flex;align-items:center;gap:12px;background:#f4f6f9;border-radius:16px;padding:10px 14px}.fsrv>span{font-size:24px}.fsrv div{flex:1;min-width:0}.fsrv small{display:block;font:800 11.5px Nunito;color:#8a919c;text-transform:uppercase;letter-spacing:.04em}.fsrv b{font:700 17px Fredoka,sans-serif}
+.fsrv em{font-style:normal;text-align:center;font:700 20px Fredoka,sans-serif;color:#1b2230}.fsrv em small{text-transform:none;letter-spacing:0}
+.fsr{grid-template-columns:minmax(0,1.35fr) 1fr 28px}
+
 [hidden]{display:none!important}
 #board .row{cursor:pointer}#board .row:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .chip{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--card);color:var(--soft);border-radius:99px;padding:5px 11px;font:700 13px Nunito;cursor:pointer;min-height:36px}
@@ -504,9 +523,12 @@ label.f{display:grid;gap:6px;font-weight:700}
 
 <section class="band"><div class="wrap">
   <h2>Standings</h2>
-  <div class="bvseg" role="group" aria-label="Choose a view"><button type="button" data-bv="board" class="on" aria-pressed="true">Leaderboard</button><button type="button" data-bv="orns" aria-pressed="false">Ornaments</button></div>
-  <p class="note" id="boardNote" style="margin:-4px 0 12px">Tap a family to see their points over time.</p>
+  <div class="bvseg" role="group" aria-label="Choose a view"><button type="button" data-bv="board" class="on" aria-pressed="true">Leaderboard</button><button type="button" data-bv="orns" aria-pressed="false">Ornaments</button><button type="button" data-bv="pts" aria-pressed="false">Race</button></div>
+  <p class="note" id="boardNote" style="margin:-4px 0 12px">Tap a family to see their stats.</p>
   <div class="board" id="board"><div class="empty">Loading families…</div></div>
+  <div id="ptsWrap" hidden><div class="ptsCard">
+    <div style="position:relative;width:100%;height:300px"><canvas id="ptsChart" role="img" aria-label="Running points per family"></canvas></div>
+    <div id="chartChips" class="lgd"></div><p class="note" id="chartNote">Each dot is one post. Tap a dot to see what happened.</p></div></div>
   <div id="ornWrap" hidden><div class="orn-grid" id="ornHeld"></div><p class="osec" id="ornOpenLbl">Still up for grabs</p><div class="orn-grid" id="ornOpen"></div></div>
 </div></section>
 
@@ -564,7 +586,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <label class="sw"><input type="checkbox" id="nfQuiet" checked><span class="knob" aria-hidden="true"></span><span class="swt"><b>Quiet at night</b><small>Nothing from 10pm to 7am. It'll be waiting in the feed.</small></span></label>
   </div>
   <div class="updrow"><button type="button" class="btn small ghost" id="updBtn">Check for updates</button></div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v2.61 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v3.0 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -634,15 +656,9 @@ label.f{display:grid;gap:6px;font-weight:700}
   </form>
 </div>
 
-<div class="ov" id="ovChart" role="dialog" aria-modal="true" aria-labelledby="chartTitle">
-  <div class="sheet">
-    <h2 id="chartTitle" style="margin:0">Points over time</h2>
-    <div id="chartChips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
-    <div style="position:relative;width:100%;height:300px"><canvas id="ptsChart" role="img" aria-label="Running points per family, with a dot at each steal, yard photo and bust"></canvas></div>
-    <p class="note" id="chartNote">Each dot is one post. Tap a dot to see what happened.</p>
-    <div class="fbtns"><button class="btn ghost" type="button" data-close>Close</button></div>
-  </div>
-</div>
+
+
+<div class="ov" id="ovFam" role="dialog" aria-modal="true" aria-labelledby="famTitle"><div class="sheet fs" id="famSheet"></div></div>
 
 <div class="ov" id="ovPhoto" role="dialog" aria-modal="true" aria-label="Full photo">
   <div class="sheet" style="justify-items:center"><p class="note" id="fullNote"></p><img id="fullImg" alt="Full proof photo" hidden style="max-width:100%;max-height:70vh;border-radius:14px"><button class="btn ghost" type="button" data-close>Close</button></div>
@@ -938,19 +954,49 @@ function renderFams(){
   for(const id of ['team','other']){const el=$('#'+id),v=el.value;el.innerHTML=opts;if(v&&tById(v))el.value=v}
   if(mt&&!$('#team').dataset.touched)$('#team').value=mt;
 }
+/* Family stats card (v3.0) */
+function famStats(id){
+  const asc=[...logs].filter(l=>!l.voided).sort((a,b)=>a.seq-b.seq);let cur=null;const R={stoleFrom:{},robbedBy:{},caught:{},caughtBy:{},stealHours:[],steals:0,tries:0,longest:0,holds:[]};let since=0;
+  for(const l of asc){
+    if(l.type==='steal'||l.type==='start'){if(cur===id&&l.team_id!==id){const h=l.at-since-frozenMs(since,l.at);R.holds.push(h);R.longest=Math.max(R.longest,h)}
+      if(l.type==='steal'&&l.team_id===id){R.steals++;R.tries++;if(cur&&cur!==id)R.stoleFrom[cur]=(R.stoleFrom[cur]||0)+1;R.stealHours.push(+new Date(l.at).toLocaleString('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}))}
+      if(l.type==='steal'&&cur===id&&l.team_id!==id)R.robbedBy[l.team_id]=(R.robbedBy[l.team_id]||0)+1;
+      if(l.team_id!==cur){cur=l.team_id;since=l.at}}
+    if(l.type==='caught'){if(l.team_id===id&&l.raider_id)R.caught[l.raider_id]=(R.caught[l.raider_id]||0)+1;if(l.raider_id===id){R.caughtBy[l.team_id]=(R.caughtBy[l.team_id]||0)+1;R.tries++}}}
+  if(cur===id){const e=Math.min(now(),GAME_END),h=e-since-frozenMs(since,e);R.longest=Math.max(R.longest,h)}
+  return R}
+function famList(o,verb,empty){const e=Object.entries(o).sort((a,b)=>b[1]-a[1]);if(!e.length)return `<p class="fsx">${empty}</p>`;const mx=e[0][1];
+  return e.map(([k,n])=>`<div class="fsr"><span class="fsn"><i style="background:${teamColor(k)}"></i>${esc(tName(k).replace(/^The /,''))}</span><span class="fsb"><b style="width:${Math.max(12,n/mx*100)}%;background:${teamColor(k)}"></b></span><span class="fsc">${n}×</span></div>`).join('')}
+function openFam(id){
+  const tm=tById(id);if(!tm)return;const {s}=compute(),me_=s[id]||{},R=famStats(id);
+  const rows=teams.map(t=>({t,...s[t.id]})).sort((a,b)=>b.pts-a.pts||b.steals-a.steals||b.hold-a.hold),rank=rows.findIndex(r=>r.t.id===id)+1;
+  const caughtN=Object.values(R.caughtBy).reduce((a,b)=>a+b,0),catchN=Object.values(R.caught).reduce((a,b)=>a+b,0);
+  const rate=R.tries?Math.round(R.steals/R.tries*100):null;
+  const bands=[['After midnight',0,6],['Morning',6,12],['Afternoon',12,17],['Evening',17,24]].map(([n,a,b])=>[n,R.stealHours.filter(h=>h>=a&&h<b).length]).sort((x,y)=>y[1]-x[1]);
+  const pair={};for(const k in R.stoleFrom)pair[k]=(pair[k]||0)+R.stoleFrom[k];for(const k in R.robbedBy)pair[k]=(pair[k]||0)+R.robbedBy[k];const riv=Object.entries(pair).sort((a,b)=>b[1]-a[1])[0];
+  $('#famSheet').innerHTML=`<div class="fsh">${avatar(tm.avatar,56)}<div><h2 id="famTitle">${esc(tm.name)}</h2><div class="fsrk">#${rank} · ${me_.pts||0} pts</div></div></div>
+   <div class="fst"><div><b>${R.steals}</b>steals</div><div><b>${catchN}</b>catches</div><div><b>${caughtN}</b>times caught</div><div><b>${hrs(me_.hold||0).replace(' hrs','h').replace(' hr','h')}</b>held</div></div>
+   ${riv?`<div class="fsrv"><span>⚔️</span><div><small>Biggest rival</small><b style="color:${teamColor(riv[0])}">${esc(tName(riv[0]))}</b></div><em>${riv[1]}×<small>traded</small></em></div>`:''}
+   <div class="fsg"><h3>🐧 Stole it from</h3>${famList(R.stoleFrom,'stole',"Hasn't stolen it yet.")}</div>
+   <div class="fsg"><h3>😱 Had it stolen by</h3>${famList(R.robbedBy,'robbed',"Nobody has taken it from them.")}</div>
+   <div class="fsg"><h3>🚨 Caught raiding by</h3>${famList(R.caughtBy,'',"Never been caught.")}</div>
+   <div class="fsg"><h3>👀 They caught</h3>${famList(R.caught,'',"No catches yet.")}</div>
+   <div class="fbtns"><button class="btn ghost" type="button" data-fpts="${esc(id)}">See them in the Race</button><button class="btn" type="button" data-close>Close</button></div>`;
+  open('#ovFam')}
+$('#ovFam').addEventListener('click',e=>{if(e.target.closest('[data-close]'))return closeAll();const b=e.target.closest('[data-fpts]');if(b){closeAll();setBoardView('pts');openChart(b.dataset.fpts);$('#ptsWrap').scrollIntoView({behavior:'smooth',block:'center'})}});
 const SERIES=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
 const teamColor=id=>SERIES[Math.max(0,teams.findIndex(t=>t.id===id))%SERIES.length];
 let chartObj=null,chartVis=new Set();
 function loadChartLib(){if(window.Chart)return Promise.resolve();return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function openChart(id){
-  chartVis=new Set([id]);open('#ovChart');renderChartChips();
+  chartVis=id?new Set([id]):new Set(teams.map(t=>t.id));renderChartChips();
   try{await loadChartLib();drawChart(true)}catch(e){$('#chartNote').textContent="Couldn't load the chart. Check your connection and try again."}
 }
 function renderChartChips(){
-  $('#chartChips').innerHTML=teams.map(t=>{const on=chartVis.has(t.id);return `<button type="button" class="chip${on?' on':''}" data-chart-team="${esc(t.id)}" aria-pressed="${on}"><span class="cdot" style="background:${teamColor(t.id)}"></span>${esc(t.name)}</button>`}).join('');
+  $('#chartChips').innerHTML=teams.map(t=>{const on=chartVis.has(t.id);return `<button type="button" class="lg${on?'':' off'}" data-chart-team="${esc(t.id)}" aria-pressed="${on}"><i style="background:${teamColor(t.id)}"></i>${esc(t.name.replace(/^The /,''))}</button>`}).join('')+`<button type="button" class="lgall" data-chart-all="1">${chartVis.size===teams.length?'Hide all':'Show all'}</button>`;
 }
 function drawChart(animate){
-  if(!window.Chart||!$('#ovChart').classList.contains('on'))return;
+  if(!window.Chart||boardView!=='pts')return;
   const {ev}=compute(),DAY=86400000,n=now(),endAt=Math.min(n,GAME_END);
   const todayMid=GAME_OPEN+Math.floor((Math.max(n,GAME_OPEN)-GAME_OPEN)/DAY)*DAY,MAX=Math.min(GAME_END,todayMid+2*DAY);
   const dark=matchMedia('(prefers-color-scheme: dark)').matches,grid=dark?'#303030':'#e7e7e7',ink=dark?'#9c9c9c':'#666666',ring=dark?'#182740':'#ffffff';
@@ -962,9 +1008,9 @@ function drawChart(animate){
     plugins:{legend:{display:false},tooltip:{filter:c=>!!c.raw.k,callbacks:{title:c=>c.length?fT.format(c[0].raw.x):'',label:c=>' '+c.dataset.label+': '+c.raw.k+' → '+c.raw.y+' pts'}}},
     scales:{x:{type:'linear',min:GAME_OPEN,max:MAX,grid:{color:grid,drawTicks:false},ticks:{color:ink,stepSize:DAY,maxRotation:0,autoSkip:true,callback:v=>v>=MAX-1?'':fD.format(v)}},y:{grace:1,grid:{color:grid},ticks:{color:ink,precision:0},suggestedMin:-4,suggestedMax:8}}}});
 }
-$('#board').addEventListener('click',e=>{const r=e.target.closest('[data-team]');if(r)openChart(r.dataset.team)});
-$('#board').addEventListener('keydown',e=>{const r=e.target.closest('[data-team]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openChart(r.dataset.team)}});
-$('#chartChips').addEventListener('click',e=>{const b=e.target.closest('[data-chart-team]');if(!b)return;const id=b.dataset.chartTeam;if(chartVis.has(id))chartVis.delete(id);else chartVis.add(id);renderChartChips();
+$('#board').addEventListener('click',e=>{const r=e.target.closest('[data-team]');if(r)openFam(r.dataset.team)});
+$('#board').addEventListener('keydown',e=>{const r=e.target.closest('[data-team]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openFam(r.dataset.team)}});
+$('#chartChips').addEventListener('click',e=>{if(e.target.closest('[data-chart-all]')){chartVis=chartVis.size===teams.length?new Set():new Set(teams.map(t=>t.id));renderChartChips();drawChart(false);return}const b=e.target.closest('[data-chart-team]');if(!b)return;const id=b.dataset.chartTeam;if(chartVis.has(id))chartVis.delete(id);else chartVis.add(id);renderChartChips();
   if(chartObj){const i=teams.findIndex(t=>t.id===id);if(i>=0){chartObj.setDatasetVisibility(i,chartVis.has(id));chartObj.update()}}});
 /* ---------- footprint map (flip side of the banner) ---------- */
 let mapMode='day',mapReplay=false,mapOn=false,mapVB=null,mapW=800,mapSig='',mapTimers=[],mapMoved=false;
@@ -1145,7 +1191,7 @@ const ORN_SHAPE={round:['M37 22a28 28 0 1 1 -0.01 0Z',49],tear:['M37 20C52 34 64
  bell:['M37 20c13 0 19 10 20 22l2 22c1 6 5 8 7 10H8c2-2 6-4 7-10l2-22C18 30 24 20 37 20Z',47],
  star:['M37 18l8.6 17.8 19.4 2.6-14.2 13.4 3.6 19.2L37 61.6 19.6 71l3.6-19.2L9 38.4l19.4-2.6Z',48],
  diamond:['M37 18L63 50 37 82 11 50Z',50],coal:['M20 34c6-10 26-12 36-4 9 7 11 22 6 33-6 12-28 16-40 8-11-7-10-26-2-37Z',51]};
-let boardView='board';const APP_VER='v2.61';
+let boardView='board';const APP_VER='v3.0';
 const ornHr=t=>+new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}).format(new Date(t))%24;
 const ornGap=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?` ${m%60} min`:''}`};
 /* On a Roll: Central calendar days; Dec 25 (freeze) doesn't break a streak. */
@@ -1332,8 +1378,8 @@ function ornDecorate(){
 
 function setBoardView(v){boardView=v;
   document.querySelectorAll('[data-bv]').forEach(b=>{const on=b.dataset.bv===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
-  $('#board').hidden=v!=='board';$('#boardNote').textContent=v==='board'?'Tap a family to see their points over time.':'Tap an ornament to see what it takes. Records move the moment someone beats them. Ties go to whoever got there first.';
-  $('#ornWrap').hidden=v!=='orns';if(v==='orns')renderOrns();
+  $('#board').hidden=v!=='board';$('#boardNote').textContent=v==='board'?'Tap a family to see their stats.':v==='pts'?'Everyone\'s points over time. Tap a family below to hide or show it.':'Tap an ornament to see what it takes. Records move the moment someone beats them. Ties go to whoever got there first.';
+  $('#ornWrap').hidden=v!=='orns';if(v==='orns')renderOrns();$('#ptsWrap').hidden=v!=='pts';if(v==='pts'&&!chartObj)openChart();else if(v==='pts')drawChart(false);
 }
 document.querySelectorAll('[data-bv]').forEach(b=>b.addEventListener('click',()=>setBoardView(b.dataset.bv)));
 $('#updBtn').addEventListener('click',async()=>{const b=$('#updBtn');b.disabled=true;b.textContent='Checking…';
@@ -1492,7 +1538,7 @@ function updateHeistCount(){try{const g=$('#bsDigits');if(!g)return;const {n}=he
   const show=e=>{e.stopPropagation();e.preventDefault&&e.preventDefault();const {n,today,last}=heistStats();
     const msg=`${n} steal${n===1?'':'s'} this season · ${today} today${last?` · latest ${when(last.at)} by ${tName(last.team_id)}`:''}`;banner(msg);setTimeout(()=>{if($('#banner').textContent===msg)banner('')},6000)};
   b.addEventListener('click',show);b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')show(e)});b.setAttribute('tabindex','0')})();
-function render(){try{nfTick()}catch(e){}applyScene();updateHeistCount();renderStatus();refreshMap();setTimeout(maybeRuleNotice,400);setTimeout(maybeRecap,900);if(boardView==='orns')renderOrns();renderBoard();renderFeed();renderFams();if(chartObj&&$('#ovChart').classList.contains('on')){renderChartChips();drawChart(false)}}
+function render(){try{nfTick()}catch(e){}applyScene();updateHeistCount();renderStatus();refreshMap();setTimeout(maybeRuleNotice,400);setTimeout(maybeRecap,900);if(boardView==='orns')renderOrns();renderBoard();renderFeed();renderFams();if(chartObj&&boardView==='pts'){renderChartChips();drawChart(false)}}
 
 function banner(t){const b=$('#banner');b.textContent=t;b.style.display=t?'block':'none'}
 async function refresh(full){
