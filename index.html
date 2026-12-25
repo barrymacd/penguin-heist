@@ -619,7 +619,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <label class="sw"><input type="checkbox" id="nfQuiet" checked><span class="knob" aria-hidden="true"></span><span class="swt"><b>Quiet at night</b><small>Nothing from 10pm to 7am. It'll be waiting in the feed.</small></span></label>
   </div>
   <div class="updrow"><button type="button" class="btn small ghost" id="updBtn">Check for updates</button></div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v4.1 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v4.2 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -1238,7 +1238,7 @@ const ORN_SHAPE={round:['M37 22a28 28 0 1 1 -0.01 0Z',49],tear:['M37 20C52 34 64
  bell:['M37 20c13 0 19 10 20 22l2 22c1 6 5 8 7 10H8c2-2 6-4 7-10l2-22C18 30 24 20 37 20Z',47],
  star:['M37 18l8.6 17.8 19.4 2.6-14.2 13.4 3.6 19.2L37 61.6 19.6 71l3.6-19.2L9 38.4l19.4-2.6Z',48],
  diamond:['M37 18L63 50 37 82 11 50Z',50],coal:['M20 34c6-10 26-12 36-4 9 7 11 22 6 33-6 12-28 16-40 8-11-7-10-26-2-37Z',51]};
-let boardView='board';const APP_VER='v4.1';
+let boardView='board';const APP_VER='v4.2';
 const ornHr=t=>+new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}).format(new Date(t))%24;
 const ornGap=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?` ${m%60} min`:''}`};
 /* On a Roll: Central calendar days; Dec 25 (freeze) doesn't break a streak. */
@@ -1982,6 +1982,16 @@ function openGame(){if(document.querySelector('.gm-ov'))return;const ov=document
 function closeGame(){const ov=document.querySelector('.gm-ov');if(ov){ov.remove();syncLock()}}
 $('#ffzBtn').addEventListener('click',openGame);
 addEventListener('message',e=>{if(e.data==='game-close')closeGame()});
+
+/* v4.2: auto-update. Checks for a newer version every 10 minutes and when the app comes back on screen.
+   Same version: nothing happens. Newer version: reload, but never in the middle of writing, posting, voting or playing. */
+{let pend=false,lastChk=0;
+ const busy=()=>!!document.querySelector('.ov.on,.gm-ov,.c50-ov,.vs-ov,.cimg-ov,.hr-ov.on')||[...document.querySelectorAll('textarea,input[type=text],input:not([type])')].some(i=>i.value&&i.value.trim()&&i.offsetParent!==null)||(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+ async function chk(){if(document.visibilityState!=='visible')return;lastChk=Date.now();
+   try{const r=await fetch(location.href.split('#')[0],{cache:'no-store'}),m=(await r.text()).match(/· (v\d+\.\d+) ·/);if(m&&m[1]!==APP_VER){pend=true;tryReload()}}catch(e){}}
+ function tryReload(){if(pend&&!busy()&&document.visibilityState==='visible')location.reload()}
+ setInterval(chk,10*60*1000);setInterval(tryReload,15000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(pend)tryReload();else if(Date.now()-lastChk>60000)chk()}});}
 
 }
 </script>
