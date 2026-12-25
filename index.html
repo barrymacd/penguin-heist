@@ -403,6 +403,8 @@ label.f{display:grid;gap:6px;font-weight:700}
 .ffz-btn[hidden]{display:none}.ffz-ic{font-size:26px}.ffz-tx{flex:1;min-width:0}.ffz-tx b{display:block;font:700 17px Fredoka,sans-serif;color:#0f3d70}.ffz-tx small{display:block;font:700 12.5px Nunito,sans-serif;color:#5b85b3}
 .ffz-go{width:34px;height:34px;border-radius:50%;background:#e0303f;color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
 .gm-ov{position:fixed;inset:0;z-index:150;background:#eaf6ff}.gm-ov iframe{width:100%;height:100%;border:0;display:block}
+.pinf{margin-top:10px;background:#f6f8fb;border-radius:14px;padding:10px 12px}.pinf label{display:block;font:800 13px Nunito,sans-serif;color:#5d6573;margin-bottom:6px}.pinf div{display:flex;gap:6px;flex-wrap:wrap}.pinf input{flex:1;min-width:120px;font:700 16px Nunito,sans-serif;padding:9px 11px;border:1.5px solid #dfe3ea;border-radius:12px}.pinf small{display:block;margin-top:6px}
+.pinok{margin-top:10px;background:#e8f7ef;color:#16794a;border-radius:12px;padding:9px 12px;font:700 13.5px Nunito,sans-serif}
 </style>
 </head>
 <body>
@@ -619,7 +621,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <label class="sw"><input type="checkbox" id="nfQuiet" checked><span class="knob" aria-hidden="true"></span><span class="swt"><b>Quiet at night</b><small>Nothing from 10pm to 7am. It'll be waiting in the feed.</small></span></label>
   </div>
   <div class="updrow"><button type="button" class="btn small ghost" id="updBtn">Check for updates</button></div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v4.3 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v4.4 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -973,12 +975,13 @@ async function openFull(id){
 // Name helpers (used by the join screen's name list)
 const nameKey=s=>String(s||'').trim().toLowerCase();
 function uniqNames(list){const seen=new Set(),out=[];for(const n of list){const k=nameKey(n);if(k&&!seen.has(k)){seen.add(k);out.push(String(n).trim())}}return out}
+let pinEdit=null,pinDone=null;
 function renderFams(){
   const mt=myTeam();
   $('#fams').innerHTML=(teams.length?teams.map(t=>{
     const ppl=[...players.filter(p=>p.team_id===t.id).map(p=>p.nickname),...(t.kids||[])].map(esc).join(', ');
     const canEd=mt===t.id||isAdmin();
-    return `<div class="fam${mt===t.id?' mine':''}"><div class="tn">${avatar(t.avatar,48)}<span>${esc(t.name)}${mt===t.id?' <span class="note">(you)</span>':''}</span></div><div class="addr">${t.address?`${esc(t.address)} · <a href="${esc(mapUrl(t.address))}" target="_blank" rel="noopener">Map</a>`:'<span class="note">No address yet</span>'}</div><div class="mem">${ppl?'Members: '+ppl:'No members yet'}</div>${canEd?`<div class="fbtns"><button class="btn small ghost" data-edit="${esc(t.id)}">Edit</button>${isAdmin()?`<button class="btn small ghost" data-rm="${esc(t.id)}">${pending==='t:'+t.id?'Tap again to remove':'Remove'}</button>`:''}</div>`:''}</div>`}).join(''):'<div class="empty">No families yet.</div>')
+    return `<div class="fam${mt===t.id?' mine':''}"><div class="tn">${avatar(t.avatar,48)}<span>${esc(t.name)}${mt===t.id?' <span class="note">(you)</span>':''}</span></div><div class="addr">${t.address?`${esc(t.address)} · <a href="${esc(mapUrl(t.address))}" target="_blank" rel="noopener">Map</a>`:'<span class="note">No address yet</span>'}</div><div class="mem">${ppl?'Members: '+ppl:'No members yet'}</div>${canEd?`<div class="fbtns"><button class="btn small ghost" data-edit="${esc(t.id)}">Edit</button>${mt===t.id&&token?`<button class="btn small ghost" data-pin="${esc(t.id)}">Change PIN</button>`:''}${isAdmin()?`<button class="btn small ghost" data-rm="${esc(t.id)}">${pending==='t:'+t.id?'Tap again to remove':'Remove'}</button>`:''}</div>${pinEdit===t.id?`<form class="pinf" data-pinform="1"><label for="newPin">New family PIN</label><div><input id="newPin" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="At least 4 characters"><button class="btn small" type="submit">Save</button><button class="btn small ghost" type="button" data-pincancel="1">Cancel</button></div><small class="note">Everyone who's already signed in stays signed in. The new PIN is only for joining on a new phone.</small><div class="err" id="pinMsg"></div></form>`:''}${pinDone&&pinDone.team===t.id?`<div class="pinok">✓ Family PIN changed to <b>${esc(pinDone.v)}</b>. Share it with your family for new phones.</div>`:''}`:''}</div>`}).join(''):'<div class="empty">No families yet.</div>')
     +(!mt?`<div class="fam"><h3>Not on a team yet?</h3><p class="note">Join your family or register a new one.</p><div><button class="btn small" data-join>Join your family</button></div></div>`:'');
   $('#players').hidden=!isAdmin();
   if(isAdmin()){
@@ -1238,7 +1241,7 @@ const ORN_SHAPE={round:['M37 22a28 28 0 1 1 -0.01 0Z',49],tear:['M37 20C52 34 64
  bell:['M37 20c13 0 19 10 20 22l2 22c1 6 5 8 7 10H8c2-2 6-4 7-10l2-22C18 30 24 20 37 20Z',47],
  star:['M37 18l8.6 17.8 19.4 2.6-14.2 13.4 3.6 19.2L37 61.6 19.6 71l3.6-19.2L9 38.4l19.4-2.6Z',48],
  diamond:['M37 18L63 50 37 82 11 50Z',50],coal:['M20 34c6-10 26-12 36-4 9 7 11 22 6 33-6 12-28 16-40 8-11-7-10-26-2-37Z',51]};
-let boardView='board';const APP_VER='v4.3';
+let boardView='board';const APP_VER='v4.4';
 const ornHr=t=>+new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}).format(new Date(t))%24;
 const ornGap=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?` ${m%60} min`:''}`};
 /* On a Roll: Central calendar days; Dec 25 (freeze) doesn't break a streak. */
@@ -1809,9 +1812,16 @@ $('#fams').addEventListener('click',async e=>{
   const d=e.target.dataset||{};
   if('join' in d){openJoin();return}
   if(d.edit){openEdit(d.edit);return}
+  if(d.pin){pinEdit=pinEdit===d.pin?null:d.pin;renderFams();const i=$('#newPin');if(i)i.focus();return}
+  if(d.pincancel){pinEdit=null;renderFams();return}
   if(d.rm){if(pending!=='t:'+d.rm){pending='t:'+d.rm;renderFams();return}
     pending=null;try{await rpc('admin_delete_team',{p_game:game,p_admin:admin,p_team:d.rm});refresh()}catch(err){banner(err.message)}}
 });
+/* v4.4: a signed-in family member can change their family PIN right from their family card */
+$('#fams').addEventListener('submit',async e=>{const f=e.target.closest('[data-pinform]');if(!f)return;e.preventDefault();const v=$('#newPin').value.trim(),m=$('#pinMsg'),b=f.querySelector('[type=submit]');
+  if(v.length<4){m.textContent='The PIN needs at least 4 characters.';return}
+  b.disabled=true;b.textContent='Saving…';try{await rpc('set_pin',{p_game:game,p_token:token,p_pin:v});pinEdit=null;pinDone={team:myTeam(),v};renderFams();setTimeout(()=>{pinDone=null;renderFams()},8000)}
+  catch(err){b.disabled=false;b.textContent='Save';m.textContent=err.message}});
 $('#plist').addEventListener('change',async e=>{const u=e.target.dataset.assign;if(!u||!e.target.value)return;try{await rpc('admin_move_player',{p_game:game,p_admin:admin,p_player:u,p_team:e.target.value});refresh()}catch(err){banner(err.message)}});
 $('#plist').addEventListener('click',async e=>{const u=e.target.dataset.unassign;if(!u)return;
   if(pending!=='u:'+u){pending='u:'+u;renderFams();return}
