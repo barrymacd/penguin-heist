@@ -25,6 +25,7 @@ canvas{display:block;border-radius:22px;box-shadow:0 8px 24px rgba(30,70,120,.18
 <div class="scr on" id="start"><div class="card"><span class="tag">❄️ Freeze only · bragging rights</span><h1>Freeze Frenzy</h1><p>One long heist. Grab a penguin and the homeowner comes out with a flashlight. Get it to your car and they head back inside, and another penguin appears. They get faster and smarter every time. One catch and you're done.</p>
 <div class="lb" id="lb0"></div><button class="btn" id="go">Start sneaking</button></div></div>
 <div class="scr" id="over"><div class="card"><h2 id="ovh">🚨 Busted!</h2><div class="big" id="fin">0</div><p id="finTx">points</p>
+<p id="noPts" style="display:none;font:800 13px Nunito;color:#8a6a00;background:#fff4cc;border-radius:12px;padding:8px 10px;margin:0 0 10px">Get at least one penguin into the car to put a score on the board.</p>
 <form id="nameF" class="nm" autocomplete="off"><label for="nm">Name for the high score board</label><div><input id="nm" maxlength="20" placeholder="Your name" enterkeyhint="done"><button class="btn sm" id="save">Save</button></div><small id="nmMsg"></small></form>
 <div class="lb" id="lb1"></div><button class="btn" id="again">Try again</button></div></div>
 <script>
@@ -160,7 +161,7 @@ cv.addEventListener('pointermove',e=>{if(e.pointerId===padId)setJoy(pos(e))});
 ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,e=>{if(e.pointerId===padId){padId=null;PAD.on=false;S.joy={x:0,y:0}}}));
 function gameOver(){document.getElementById('ovh').textContent=S.msg||'🚨 Busted!';document.getElementById('fin').textContent=S.score;document.getElementById('finTx').textContent=`points · ${S.n} penguin${S.n===1?'':'s'} in the car`;document.getElementById('lb1').innerHTML=lbHtml();document.getElementById('over').classList.add('on');
   const f=document.getElementById('nameF'),msg=document.getElementById('nmMsg'),inp=document.getElementById('nm'),sv=document.getElementById('save');
-  f.style.display=TOKEN&&GAME&&S.score>0?'':'none';msg.textContent='';msg.className='';sv.disabled=false;sv.textContent='Save';inp.disabled=false;inp.value=ls('ff-name')||'';
+  f.style.display=TOKEN&&GAME&&S.score>0?'':'none';document.getElementById('noPts').style.display=TOKEN&&GAME&&S.score===0?'':'none';msg.textContent='';msg.className='';sv.disabled=false;sv.textContent='Save';inp.disabled=false;inp.value=ls('ff-name')||'';
   f.dataset.score=S.score;f.dataset.n=S.n}
 document.getElementById('nameF').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,inp=document.getElementById('nm'),msg=document.getElementById('nmMsg'),sv=document.getElementById('save'),name=inp.value.trim();
   if(!name){msg.textContent='Type a name first.';msg.className='err';inp.focus();return}
