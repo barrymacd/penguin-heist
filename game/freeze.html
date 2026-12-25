@@ -16,6 +16,7 @@ canvas{display:block;border-radius:22px;box-shadow:0 8px 24px rgba(30,70,120,.18
 .card p{font:700 14.5px/1.45 Nunito;color:#4a5260;margin:6px 0 12px}.card .big{font:700 46px Fredoka;color:#0f3d70;margin:2px 0}
 .btn{border:0;background:#e0303f;color:#fff;font:800 16px Nunito;border-radius:999px;padding:12px 28px;cursor:pointer}
 .lb{text-align:left;margin:8px 0 14px;background:#f4f8fc;border-radius:16px;padding:8px 12px}.lb div{display:flex;justify-content:space-between;font:800 14px Nunito;color:#1b2230;padding:4px 0}.lb div.me{color:#e0303f}
+.nm{text-align:left;margin:2px 0 10px}.nm label{display:block;font:800 12.5px Nunito;color:#5b85b3;margin-bottom:5px}.nm div{display:flex;gap:8px}.nm input{-webkit-user-select:text;user-select:text;flex:1;min-width:0;font:700 16px Nunito;padding:10px 12px;border:1.5px solid #cfe6fb;border-radius:14px;outline:none}.nm input:focus{border-color:#2f7de1}.btn.sm{padding:10px 18px;font-size:15px}.nm small{display:block;font:800 12.5px Nunito;color:#16a05a;min-height:16px;margin-top:5px}.nm small.err{color:#d23b48}
 .tag{display:inline-block;font:800 11.5px Nunito;color:#1d4f86;background:#e6f4ff;border-radius:999px;padding:3px 10px}
 </style></head><body>
 <button id="x" aria-label="Close the game" style="position:absolute;top:8px;right:10px;z-index:5;border:0;background:#fff;border-radius:999px;width:36px;height:36px;font:800 18px Nunito;color:#1d4f86;box-shadow:0 2px 8px rgba(0,0,0,.15)">✕</button>
@@ -23,7 +24,9 @@ canvas{display:block;border-radius:22px;box-shadow:0 8px 24px rgba(30,70,120,.18
 <canvas id="cv"></canvas><div class="tip">Touch anywhere and slide to sneak. Grab a penguin and the homeowner comes out. Get it to the car without getting caught in the flashlight.</div></div>
 <div class="scr on" id="start"><div class="card"><span class="tag">❄️ Freeze only · bragging rights</span><h1>Freeze Frenzy</h1><p>One long heist. Grab a penguin and the homeowner comes out with a flashlight. Get it to your car and they head back inside, and another penguin appears. They get faster and smarter every time. One catch and you're done.</p>
 <div class="lb" id="lb0"></div><button class="btn" id="go">Start sneaking</button></div></div>
-<div class="scr" id="over"><div class="card"><h2 id="ovh">🚨 Busted!</h2><div class="big" id="fin">0</div><p id="finTx">points</p><div class="lb" id="lb1"></div><button class="btn" id="again">Try again</button></div></div>
+<div class="scr" id="over"><div class="card"><h2 id="ovh">🚨 Busted!</h2><div class="big" id="fin">0</div><p id="finTx">points</p>
+<form id="nameF" class="nm" autocomplete="off"><label for="nm">Name for the high score board</label><div><input id="nm" maxlength="20" placeholder="Your name" enterkeyhint="done"><button class="btn sm" id="save">Save</button></div><small id="nmMsg"></small></form>
+<div class="lb" id="lb1"></div><button class="btn" id="again">Try again</button></div></div>
 <script>
 const cv=document.getElementById('cv'),cx=cv.getContext('2d');
 const W=360,H=600,DPR=Math.min(2,devicePixelRatio||1);
@@ -40,9 +43,8 @@ const ls=k=>{try{const v=localStorage.getItem(k);return v&&v[0]==='"'?JSON.parse
 async function rpc(fn,args){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(j&&j.message||'Could not reach the game');return j}
 let BOARD=null;const escH=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lbHtml(){const head='<div style="color:#5b85b3;font-size:12px">FREEZE HIGH SCORES</div>';if(!BOARD)return head+'<div style="color:#8a919c">Loading…</div>';
-  const rows=BOARD.top||[];let h=rows.length?rows.slice(0,8).map((r,i)=>`<div class="${r.me?'me':''}"><span>${i+1}. ${escH(r.nickname)} · ${escH((r.team||'').replace(/^The /,''))}</span><span>${r.best}</span></div>`).join(''):'<div style="color:#8a919c">No scores yet. Be the first!</div>';
-  if(BOARD.mine&&!rows.some(r=>r.me))h+=`<div class="me"><span>${BOARD.mine.rank}. You</span><span>${BOARD.mine.best}</span></div>`;
-  if(!TOKEN)h+='<div style="color:#8a919c;font-size:12px">Join your family in the app to save your score.</div>';return head+h}
+  const rows=BOARD.top||[],my=(ls('ff-name')||'').toLowerCase();let h=rows.length?rows.slice(0,8).map((r,i)=>`<div class="${r.mine&&r.name.toLowerCase()===my?'me':''}"><span>${i+1}. ${escH(r.name)} · ${escH((r.team||'').replace(/^The /,''))}</span><span>${r.best}</span></div>`).join(''):'<div style="color:#8a919c">No scores yet. Be the first!</div>';
+  if(!TOKEN)h+='<div style="color:#8a919c;font-size:12px">Join your family in the app to save scores.</div>';return head+h}
 async function loadBoard(){try{BOARD=await rpc('game_board',{p_game:GAME,p_token:TOKEN||''})}catch(e){BOARD={top:[]}}document.getElementById('lb0').innerHTML=lbHtml()}
 document.getElementById('lb0').innerHTML=lbHtml();loadBoard();
 let S;
@@ -157,7 +159,16 @@ cv.addEventListener('pointerdown',e=>{if(padId!==null)return;const q=pos(e);PAD.
 cv.addEventListener('pointermove',e=>{if(e.pointerId===padId)setJoy(pos(e))});
 ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,e=>{if(e.pointerId===padId){padId=null;PAD.on=false;S.joy={x:0,y:0}}}));
 function gameOver(){document.getElementById('ovh').textContent=S.msg||'🚨 Busted!';document.getElementById('fin').textContent=S.score;document.getElementById('finTx').textContent=`points · ${S.n} penguin${S.n===1?'':'s'} in the car`;document.getElementById('lb1').innerHTML=lbHtml();document.getElementById('over').classList.add('on');
-  if(TOKEN&&GAME)rpc('game_submit',{p_game:GAME,p_token:TOKEN,p_score:S.score,p_penguins:S.n}).then(b=>{BOARD=b;document.getElementById('lb1').innerHTML=lbHtml();document.getElementById('lb0').innerHTML=lbHtml()}).catch(()=>{})}
+  const f=document.getElementById('nameF'),msg=document.getElementById('nmMsg'),inp=document.getElementById('nm'),sv=document.getElementById('save');
+  f.style.display=TOKEN&&GAME&&S.score>0?'':'none';msg.textContent='';msg.className='';sv.disabled=false;sv.textContent='Save';inp.disabled=false;inp.value=ls('ff-name')||'';
+  f.dataset.score=S.score;f.dataset.n=S.n}
+document.getElementById('nameF').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,inp=document.getElementById('nm'),msg=document.getElementById('nmMsg'),sv=document.getElementById('save'),name=inp.value.trim();
+  if(!name){msg.textContent='Type a name first.';msg.className='err';inp.focus();return}
+  sv.disabled=true;sv.textContent='Saving…';
+  try{const r=await rpc('game_submit',{p_game:GAME,p_token:TOKEN,p_name:name,p_score:+f.dataset.score,p_penguins:+f.dataset.n});try{localStorage.setItem('ff-name',name)}catch(_){}
+    BOARD=r.board;document.getElementById('lb1').innerHTML=lbHtml();document.getElementById('lb0').innerHTML=lbHtml();inp.disabled=true;sv.textContent='Saved ✓';
+    msg.textContent=r.best>+f.dataset.score?`Saved. ${name}'s best is still ${r.best}.`:`Saved! That's #${r.rank} on the board.`;msg.className=''}
+  catch(err){sv.disabled=false;sv.textContent='Save';msg.textContent=err.message;msg.className='err'}});
 document.getElementById('go').onclick=()=>{document.getElementById('start').classList.remove('on');reset()};
 document.getElementById('again').onclick=()=>{document.getElementById('over').classList.remove('on');reset()};
 reset();
