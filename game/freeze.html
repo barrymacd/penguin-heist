@@ -1,0 +1,169 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Freeze Frenzy</title>
+<!-- The Great Penguin Heist (c) 2026 Barry MacDonald -->
+<style>
+@font-face{font-family:Fredoka;font-weight:700;src:url(../recap/fredoka-latin-700-normal.woff2)}@font-face{font-family:Fredoka;font-weight:600;src:url(../recap/fredoka-latin-600-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:700;src:url(../recap/nunito-latin-700-normal.woff2)}@font-face{font-family:Nunito;font-weight:800;src:url(../recap/nunito-latin-800-normal.woff2)}
+html,body{margin:0;height:100%;background:#eaf6ff;font-family:Nunito,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center}
+.hud{width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center;padding:10px 14px 6px;box-sizing:border-box;color:#1d4f86;font:800 14px Nunito}
+.hud b{font:700 22px Fredoka;color:#0f3d70}.hud .lv{background:#fff;border:1.5px solid #cfe6fb;border-radius:999px;padding:3px 10px}
+canvas{display:block;border-radius:22px;box-shadow:0 8px 24px rgba(30,70,120,.18);touch-action:none}
+.tip{font:700 13px Nunito;color:#5b85b3;margin-top:8px;text-align:center;padding:0 14px}
+.scr{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(15,40,70,.45);padding:20px}.scr.on{display:flex}
+.card{background:#fff;border-radius:26px;padding:22px 20px 18px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.card h1{font:700 28px/1.05 Fredoka;color:#e0303f;margin:4px 0 6px}.card h2{font:700 24px Fredoka;color:#0f3d70;margin:2px 0 4px}
+.card p{font:700 14.5px/1.45 Nunito;color:#4a5260;margin:6px 0 12px}.card .big{font:700 46px Fredoka;color:#0f3d70;margin:2px 0}
+.btn{border:0;background:#e0303f;color:#fff;font:800 16px Nunito;border-radius:999px;padding:12px 28px;cursor:pointer}
+.lb{text-align:left;margin:8px 0 14px;background:#f4f8fc;border-radius:16px;padding:8px 12px}.lb div{display:flex;justify-content:space-between;font:800 14px Nunito;color:#1b2230;padding:4px 0}.lb div.me{color:#e0303f}
+.tag{display:inline-block;font:800 11.5px Nunito;color:#1d4f86;background:#e6f4ff;border-radius:999px;padding:3px 10px}
+</style></head><body>
+<button id="x" aria-label="Close the game" style="position:absolute;top:8px;right:10px;z-index:5;border:0;background:#fff;border-radius:999px;width:36px;height:36px;font:800 18px Nunito;color:#1d4f86;box-shadow:0 2px 8px rgba(0,0,0,.15)">✕</button>
+<div id="wrap"><div class="hud" style="padding-right:56px"><div>Score<br><b id="sc">0</b></div><div class="lv" id="lv">🐧 × 0</div><div style="text-align:right">Homeowner<br><b id="hm" style="font-size:15px">😴 Inside</b></div></div>
+<canvas id="cv"></canvas><div class="tip">Touch anywhere and slide to sneak. Grab a penguin and the homeowner comes out. Get it to the car without getting caught in the flashlight.</div></div>
+<div class="scr on" id="start"><div class="card"><span class="tag">❄️ Freeze only · bragging rights</span><h1>Freeze Frenzy</h1><p>One long heist. Grab a penguin and the homeowner comes out with a flashlight. Get it to your car and they head back inside, and another penguin appears. They get faster and smarter every time. One catch and you're done.</p>
+<div class="lb" id="lb0"></div><button class="btn" id="go">Start sneaking</button></div></div>
+<div class="scr" id="over"><div class="card"><h2 id="ovh">🚨 Busted!</h2><div class="big" id="fin">0</div><p id="finTx">points</p><div class="lb" id="lb1"></div><button class="btn" id="again">Try again</button></div></div>
+<script>
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+const W=360,H=600,DPR=Math.min(2,devicePixelRatio||1);
+function fit(){const s=Math.min((innerWidth-20)/W,(innerHeight-130)/H,1.15);cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}fit();addEventListener('resize',fit);
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+// pulled-back map: backyard on top, house in the middle, front yard below, street + car at the bottom
+const HOUSE={x:112,y:236,w:136,h:92},DOOR={x:180,y:328},CAR={x:180,y:556,w:82,h:40};
+const FENCE={t:26,l:10,r:350};
+const BUSHES=[{x:46,y:120,r:20},{x:300,y:96,r:22},{x:180,y:150,r:18},{x:62,y:300,r:18},{x:300,y:330,r:20},{x:100,y:430,r:20},{x:262,y:444,r:19},{x:180,y:72,r:16}];
+const SHED={x:262,y:150,w:62,h:44};
+const SOLIDS=[HOUSE,SHED];
+const SB='https://hvmagjyryzhsratcnqfd.supabase.co/rest/v1/rpc/',KEY='sb_publishable_Ly4nnkiwEK_IvMengUtjLg_LTiRMzDf';
+const ls=k=>{try{const v=localStorage.getItem(k);return v&&v[0]==='"'?JSON.parse(v):v}catch(e){return null}},GAME=ls('ph-game'),TOKEN=ls('ph-token');
+async function rpc(fn,args){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(j&&j.message||'Could not reach the game');return j}
+let BOARD=null;const escH=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function lbHtml(){const head='<div style="color:#5b85b3;font-size:12px">FREEZE HIGH SCORES</div>';if(!BOARD)return head+'<div style="color:#8a919c">Loading…</div>';
+  const rows=BOARD.top||[];let h=rows.length?rows.slice(0,8).map((r,i)=>`<div class="${r.me?'me':''}"><span>${i+1}. ${escH(r.nickname)} · ${escH((r.team||'').replace(/^The /,''))}</span><span>${r.best}</span></div>`).join(''):'<div style="color:#8a919c">No scores yet. Be the first!</div>';
+  if(BOARD.mine&&!rows.some(r=>r.me))h+=`<div class="me"><span>${BOARD.mine.rank}. You</span><span>${BOARD.mine.best}</span></div>`;
+  if(!TOKEN)h+='<div style="color:#8a919c;font-size:12px">Join your family in the app to save your score.</div>';return head+h}
+async function loadBoard(){try{BOARD=await rpc('game_board',{p_game:GAME,p_token:TOKEN||''})}catch(e){BOARD={top:[]}}document.getElementById('lb0').innerHTML=lbHtml()}
+document.getElementById('lb0').innerHTML=lbHtml();loadBoard();
+let S;
+function spawnPenguin(){for(let k=0;k<200;k++){const p={x:30+rnd()*300,y:50+rnd()*440};if(inSolid(p,16)||BUSHES.some(b=>Math.hypot(b.x-p.x,b.y-p.y)<b.r+16)||Math.hypot(p.x-CAR.x,p.y-CAR.y)<110||Math.hypot(p.x-S.p.x,p.y-S.p.y)<120)continue;return p}return {x:60,y:80}}
+function inSolid(p,m=0){return SOLIDS.some(s=>p.x>s.x-m&&p.x<s.x+s.w+m&&p.y>s.y-m&&p.y<s.y+s.h+m)}
+const G=15,GW=Math.ceil(W/G),GH=Math.ceil(H/G);let NAV=null;
+function navOk(i,j){const x=i*G+G/2,y=j*G+G/2;return !inSolid({x,y},12)&&y>FENCE.t+10&&y<H-10&&x>12&&x<W-12}
+function route(a,b){ // next waypoint toward b that walks around the house and shed
+  if(!NAV){NAV=[];for(let j=0;j<GH;j++){NAV[j]=[];for(let i=0;i<GW;i++)NAV[j][i]=navOk(i,j)}}
+  if(!solidBetween(a,b))return b;
+  const c0=p=>[Math.max(0,Math.min(GW-1,Math.floor(p.x/G))),Math.max(0,Math.min(GH-1,Math.floor(p.y/G)))],c=p=>{const [i,j]=c0(p);if(NAV[j][i])return [i,j];let best=[i,j],bd=1e9;for(let r=1;r<6;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=GW||nj>=GH||!NAV[nj][ni])continue;const d=di*di+dj*dj;if(d<bd){bd=d;best=[ni,nj]}}return best},[si,sj]=c(a),[gi,gj]=c(b),k=(i,j)=>j*GW+i,prev=new Map([[k(si,sj),-1]]),q=[[si,sj]];
+  while(q.length){const [i,j]=q.shift();if(i===gi&&j===gj)break;for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=GW||nj>=GH||!NAV[nj][ni]||prev.has(k(ni,nj)))continue;if(di&&dj&&(!NAV[j][ni]||!NAV[nj][i]))continue;prev.set(k(ni,nj),k(i,j));q.push([ni,nj])}}
+  let cur=k(gi,gj);if(!prev.has(cur))return b;const cells=[];while(cur!==-1){cells.unshift(cur);cur=prev.get(cur)}
+  for(let m=cells.length-1;m>0;m--){const p={x:(cells[m]%GW)*G+G/2,y:Math.floor(cells[m]/GW)*G+G/2};if(!solidBetween(a,p))return p}
+  const p=cells[Math.min(1,cells.length-1)];return {x:(p%GW)*G+G/2,y:Math.floor(p/GW)*G+G/2}}
+function solidBetween(a,b){const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/5);for(let i=1;i<n;i++){if(inSolid({x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n},10))return true}return false}
+function reset(){seed=11;S={score:0,n:0,t:0,p:{x:CAR.x,y:CAR.y-38},joy:{x:0,y:0},carry:false,state:'play',flash:0,msg:'',msgT:0,
+  o:{mode:'in',door:0,x:DOOR.x,y:DOOR.y+16,face:Math.PI/2,ft:0,gx:0,gy:0,gT:0,run:0}};S.pen=spawnPenguin();S.msg='Grab the penguin!';S.msgT=2;hud()}
+// Difficulty ramps gently with each penguin delivered and levels off. The homeowner never gets as fast as you are, even while you carry a penguin (100).
+function lvl(){const n=S.n,ease=k=>1-Math.exp(-n/k);return {speed:50+38*ease(14),sweep:0.6+1.0*ease(12),range:140+60*ease(14),guessEvery:3.2-2.4*ease(10),err:140-110*ease(10),intel:0.2+0.75*ease(10),turn:0.6+1.6*ease(12)}}
+function hud(){document.getElementById('sc').textContent=S.score;document.getElementById('lv').textContent='🐧 × '+S.n;
+  const m=S.o.mode;document.getElementById('hm').textContent=m==='in'?'😴 Inside':m==='opening'?'🚪 Opening…':m==='return'?'🚶 Going in':'🔦 Searching'}
+function blocked(a,b){ // house, shed and bushes block line of sight
+  const steps=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/6);for(let i=1;i<steps;i++){const q={x:a.x+(b.x-a.x)*i/steps,y:a.y+(b.y-a.y)*i/steps};if(inSolid(q))return true;if(BUSHES.some(z=>Math.hypot(z.x-q.x,z.y-q.y)<z.r*0.8)&&Math.hypot(q.x-b.x,q.y-b.y)>4)return true}return false}
+function hidden(p){return BUSHES.some(b=>Math.hypot(p.x-b.x,p.y-b.y)<b.r-4)}
+function inBeam(p){const o=S.o;if(o.mode!=='hunt'||!o.light)return false;const L=o.light,dx=p.x-L.x,dy=p.y-L.y,d=Math.hypot(dx,dy);if(d>L.range)return false;let da=Math.atan2(dy,dx)-L.a;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<L.half&&!hidden(p)&&!blocked(L,p)}
+function move(obj,vx,vy){const free=!inSolid(obj,9),nx={x:obj.x+vx,y:obj.y},ny={x:obj.x,y:obj.y+vy};if(!inSolid(nx,9)||!free&&!inSolid(nx,0))obj.x=nx.x;if(!inSolid({x:obj.x,y:ny.y},9)||!free&&!inSolid({x:obj.x,y:ny.y},0))obj.y=ny.y;obj.x=Math.max(16,Math.min(W-16,obj.x));obj.y=Math.max(FENCE.t+12,Math.min(H-14,obj.y))}
+function step(dt){if(S.state!=='play')return;S.t+=dt;S.msgT=Math.max(0,S.msgT-dt);S.flash=Math.max(0,S.flash-dt*1.5);const L=lvl(),o=S.o;
+  const jm=Math.min(1,Math.hypot(S.joy.x,S.joy.y)),moving=jm>0.12;if(moving){const sp=(S.carry?100:125)*dt*jm,n=Math.hypot(S.joy.x,S.joy.y);move(S.p,S.joy.x/n*sp,S.joy.y/n*sp)}
+  if(!S.carry&&Math.hypot(S.p.x-S.pen.x,S.p.y-S.pen.y)<20){S.carry=true;if(o.mode==='in'||o.mode==='return'){if(o.mode==='in')o.mode='opening';else{o.mode='hunt'};S.msg='👀 The door is opening…';S.msgT=1.6}hud()}
+  if(S.carry&&Math.abs(S.p.x-CAR.x)<CAR.w/2+8&&Math.abs(S.p.y-CAR.y)<CAR.h/2+10){S.carry=false;S.n++;const bonus=Math.max(0,Math.round(200-(S.t-(S.tGrab||0))*6));S.score+=100+bonus;S.msg=`Penguin ${S.n} in the car! +${100+bonus}`;S.msgT=1.8;if(o.mode!=='in')o.mode='return';S.pen=spawnPenguin();hud()}
+  if(S.carry&&!S.tGrab)S.tGrab=S.t;if(!S.carry)S.tGrab=0;
+  // homeowner
+  if(o.mode==='opening'){o.door=Math.min(1,o.door+dt*0.5);if(o.door>=1){o.mode='hunt';o.y=DOOR.y+16;o.gx=o.x;o.gy=o.y+60;o.gT=0;hud()}}
+  else if(o.mode==='hunt'){o.gT-=dt;if(o.gT<=0||Math.hypot(o.gx-o.x,o.gy-o.y)<12){o.gT=L.guessEvery;if(rnd()>L.intel){ // early on he mostly just wanders the yard looking around
+      let q;for(let k=0;k<30;k++){q={x:30+rnd()*300,y:FENCE.t+30+rnd()*440};if(!inSolid(q,16)&&Math.hypot(q.x-o.x,q.y-o.y)>60)break}o.gx=q.x;o.gy=q.y}
+    else{const a=rnd()*Math.PI*2,r=rnd()*L.err;o.gx=Math.max(20,Math.min(W-20,S.p.x+Math.cos(a)*r));o.gy=Math.max(FENCE.t+20,Math.min(H-20,S.p.y+Math.sin(a)*r));if(inSolid({x:o.gx,y:o.gy},14)){o.gx=S.p.x;o.gy=S.p.y}}}
+    const wp=route(o,{x:o.gx,y:o.gy}),dx=wp.x-o.x,dy=wp.y-o.y,d=Math.hypot(dx,dy);if(d>0.5){const ox=o.x,oy=o.y;move(o,dx/d*L.speed*dt,dy/d*L.speed*dt);o.run+=dt*12;if(Math.hypot(o.x-ox,o.y-oy)<L.speed*dt*0.2){o.stuck=(o.stuck||0)+dt;if(o.stuck>0.6){o.gT=0;o.stuck=0}}else o.stuck=0}
+    const look=solidBetween(o,{x:o.gx,y:o.gy})?wp:{x:o.gx,y:o.gy},want=Math.atan2(look.y-o.y,look.x-o.x);let df=Math.atan2(Math.sin(want-o.face),Math.cos(want-o.face));o.face+=df*Math.min(1,dt*L.turn);o.ft+=dt*L.sweep;
+    {const a=o.face+Math.sin(o.ft)*0.7;o.light={x:o.x+Math.cos(a)*13,y:o.y-2+Math.sin(a)*13,a,half:0.27,range:L.range}}
+    if(inBeam(S.p))return caught('🔦 Caught in the flashlight!');if(Math.hypot(S.p.x-o.x,S.p.y-o.y)<17)return caught('🚨 Tagged!')}
+  else if(o.mode==='return'){o.light=null;const home={x:DOOR.x,y:DOOR.y+16},wp=route(o,home),dx=wp.x-o.x,dy=wp.y-o.y,d=Math.hypot(dx,dy);if(Math.hypot(home.x-o.x,home.y-o.y)>10&&d>0.5){move(o,dx/d*Math.max(L.speed,70)*dt,dy/d*Math.max(L.speed,70)*dt);o.run+=dt*12}else{o.mode='closing'}}
+  else if(o.mode==='closing'){o.door=Math.max(0,o.door-dt*1.2);if(o.door<=0){o.mode='in';hud()}}
+}
+function caught(msg){S.state='over';S.flash=1;S.msg=msg;S.msgT=2;S.joy={x:0,y:0};setTimeout(gameOver,1200)}
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect(x,y,w,h,r)}
+function draw(){const o=S.o;
+  cx.fillStyle='#dcebe3';cx.fillRect(0,0,W,H);
+  // backyard fence
+  cx.fillStyle='#b98b62';cx.fillRect(0,0,W,FENCE.t);for(let x=4;x<W;x+=14){cx.fillStyle='#a07450';cx.fillRect(x,0,8,FENCE.t-4)}
+  cx.fillStyle='#fff';for(let i=0;i<50;i++){cx.globalAlpha=.55;cx.beginPath();cx.arc((i*71)%W,30+(i*131)%470,1.5+(i%3),0,7);cx.fill()}cx.globalAlpha=1;
+  // walk path from door to street
+  cx.fillStyle='#e9e2d6';rr(168,DOOR.y+4,24,486-DOOR.y-4,4);cx.fill();
+  // shed
+  {const s=SHED,fw=12;cx.fillStyle='rgba(0,0,0,.12)';rr(s.x+3,s.y+4,s.w,s.h,4);cx.fill();
+   cx.fillStyle='#b5651d';cx.fillRect(s.x,s.y,s.w,s.h-fw);cx.fillStyle='#9c5418';cx.beginPath();cx.moveTo(s.x,s.y+(s.h-fw)/2);cx.lineTo(s.x+s.w,s.y+(s.h-fw)/2);cx.lineTo(s.x+s.w,s.y+s.h-fw);cx.lineTo(s.x,s.y+s.h-fw);cx.fill();
+   cx.strokeStyle='#7d4312';cx.lineWidth=1;for(let y=s.y+6;y<s.y+s.h-fw;y+=6){cx.beginPath();cx.moveTo(s.x,y);cx.lineTo(s.x+s.w,y);cx.stroke()}
+   cx.strokeStyle='#5e320d';cx.lineWidth=2;cx.beginPath();cx.moveTo(s.x,s.y+(s.h-fw)/2);cx.lineTo(s.x+s.w,s.y+(s.h-fw)/2);cx.stroke();
+   cx.fillStyle='#fff';cx.globalAlpha=.85;cx.beginPath();cx.ellipse(s.x+s.w/2,s.y+5,s.w*.4,4,0,0,7);cx.fill();cx.globalAlpha=1;
+   cx.fillStyle='#e8d3b0';cx.fillRect(s.x+2,s.y+s.h-fw,s.w-4,fw);cx.fillStyle='#8a5a3b';cx.fillRect(s.x+s.w/2-10,s.y+s.h-fw+1,20,fw-1);cx.strokeStyle='#6b4228';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(s.x+s.w/2,s.y+s.h-fw+1);cx.lineTo(s.x+s.w/2,s.y+s.h);cx.moveTo(s.x+s.w/2-10,s.y+s.h-fw+1);cx.lineTo(s.x+s.w/2+10,s.y+s.h);cx.moveTo(s.x+s.w/2+10,s.y+s.h-fw+1);cx.lineTo(s.x+s.w/2-10,s.y+s.h);cx.stroke()}
+  // house (top-down roof)
+  {const h=HOUSE,fw=26,ry=h.y,rh=h.h-fw,mid=ry+rh/2;cx.fillStyle='rgba(0,0,0,.13)';rr(h.x+4,h.y+5,h.w,h.h,6);cx.fill();
+   // roof: two slopes, shingle rows, ridge, chimney, snow
+   cx.fillStyle='#c0504f';cx.fillRect(h.x-6,ry-4,h.w+12,rh/2+4);cx.fillStyle='#a8413f';cx.fillRect(h.x-6,mid,h.w+12,rh/2+2);
+   cx.strokeStyle='rgba(0,0,0,.14)';cx.lineWidth=1;for(let y=ry+3;y<ry+rh;y+=6){cx.beginPath();cx.moveTo(h.x-6,y);cx.lineTo(h.x+h.w+6,y);cx.stroke();for(let x=h.x-6+((y/6|0)%2)*6;x<h.x+h.w+6;x+=12){cx.beginPath();cx.moveTo(x,y);cx.lineTo(x,y+6);cx.stroke()}}
+   cx.strokeStyle='#7e2f2e';cx.lineWidth=3;cx.beginPath();cx.moveTo(h.x-6,mid);cx.lineTo(h.x+h.w+6,mid);cx.stroke();
+   cx.fillStyle='#8b8f96';cx.fillRect(h.x+h.w-34,ry+4,14,14);cx.fillStyle='#fff';cx.fillRect(h.x+h.w-35,ry+3,16,4);
+   cx.fillStyle='#fff';cx.globalAlpha=.85;cx.beginPath();cx.ellipse(h.x+h.w*.38,ry+5,h.w*.3,5,0,0,7);cx.fill();cx.beginPath();cx.ellipse(h.x+h.w*.55,mid+5,h.w*.34,4,0,0,7);cx.fill();cx.globalAlpha=1;
+   // front wall with windows
+   const wy=ry+rh;cx.fillStyle='#f3e6d3';cx.fillRect(h.x,wy,h.w,fw);cx.fillStyle='#e2d2bb';cx.fillRect(h.x,wy,h.w,3);
+   [[h.x+14],[h.x+40],[h.x+h.w-58],[h.x+h.w-32]].forEach(([x])=>{cx.fillStyle='#5b6b80';cx.fillRect(x-1,wy+6,20,14);cx.fillStyle='#ffe58a';cx.fillRect(x+1,wy+8,16,10);cx.fillStyle='#5b6b80';cx.fillRect(x+8,wy+8,2,10);cx.fillRect(x+1,wy+12,16,2)});
+   ['#e0303f','#22b573','#f4b400','#2f7de1'].forEach((c,i)=>{for(let k=i;k<17;k+=4){cx.fillStyle=c;cx.beginPath();cx.arc(h.x+4+k*7.9,wy+2,2.2,0,7);cx.fill()}});
+   // steps
+   cx.fillStyle='#d9d3c7';cx.fillRect(DOOR.x-16,h.y+h.h,32,5);}
+  // door
+  {const dd=o.door,dx0=DOOR.x-10,dy0=HOUSE.y+HOUSE.h-23,dw=20,dh=23;cx.fillStyle='#ffe9a8';cx.fillRect(dx0,dy0,dw,dh);
+   cx.fillStyle='#6b4228';cx.fillRect(dx0-2,dy0-2,dw+4,2);cx.fillRect(dx0-2,dy0,2,dh);cx.fillRect(dx0+dw,dy0,2,dh);
+   const pw=dw*(1-dd*0.8);cx.fillStyle='#8a2f2f';cx.fillRect(dx0,dy0,pw,dh);if(pw>8){cx.strokeStyle='rgba(0,0,0,.25)';cx.lineWidth=1;cx.strokeRect(dx0+2.5,dy0+3,pw-5,7);cx.strokeRect(dx0+2.5,dy0+12,pw-5,8);
+     cx.fillStyle='#f4c542';cx.beginPath();cx.arc(dx0+pw-3.5,dy0+13,1.6,0,7);cx.fill();cx.strokeStyle='#2e8b57';cx.lineWidth=2.2;cx.beginPath();cx.arc(dx0+pw/2,dy0+7,3.6,0,7);cx.stroke();cx.fillStyle='#e0303f';cx.beginPath();cx.arc(dx0+pw/2,dy0+10.5,1.3,0,7);cx.fill()}
+   if(dd>0){cx.fillStyle=`rgba(255,233,168,${dd*.45})`;cx.beginPath();cx.moveTo(DOOR.x-10,DOOR.y+5);cx.lineTo(DOOR.x+10,DOOR.y+5);cx.lineTo(DOOR.x+20+dd*12,DOOR.y+36);cx.lineTo(DOOR.x-20-dd*12,DOOR.y+36);cx.fill()}
+   if(o.mode==='opening'){cx.font='16px sans-serif';cx.textAlign='center';cx.fillText('❗',DOOR.x,HOUSE.y+HOUSE.h-30)}}
+  // street + car
+  cx.fillStyle='#c9cfd6';cx.fillRect(0,486,W,H-486);cx.fillStyle='#b4bcc6';for(let x=10;x<W;x+=40)cx.fillRect(x,590,20,3);
+  cx.fillStyle='#2f7de1';rr(CAR.x-CAR.w/2,CAR.y-CAR.h/2,CAR.w,CAR.h,12);cx.fill();cx.fillStyle='#bfe0ff';rr(CAR.x-25,CAR.y-14,50,12,5);cx.fill();cx.font='800 9.5px Nunito';cx.fillStyle='#fff';cx.textAlign='center';cx.fillText('GETAWAY',CAR.x,CAR.y+12);
+  for(let i=0;i<S.n&&i<8;i++)penguin(CAR.x-30+i*8.5,CAR.y-3,.38);
+  // flashlight
+  if(o.mode==='hunt'&&o.light){const L=o.light;cx.save();cx.beginPath();cx.moveTo(L.x,L.y);
+    for(let k=0;k<=28;k++){const a=L.a-L.half+2*L.half*k/28;let r=6;for(;r<L.range;r+=4){const q={x:L.x+Math.cos(a)*r,y:L.y+Math.sin(a)*r};if(inSolid(q)||BUSHES.some(b=>Math.hypot(b.x-q.x,b.y-q.y)<b.r*0.8))break}cx.lineTo(L.x+Math.cos(a)*r,L.y+Math.sin(a)*r)}cx.closePath();const g=cx.createRadialGradient(L.x,L.y,6,L.x,L.y,L.range);g.addColorStop(0,'rgba(255,246,170,.85)');g.addColorStop(1,'rgba(255,246,170,.06)');cx.fillStyle=g;cx.fill();cx.restore()}
+  // penguin
+  if(!S.carry){penguin(S.pen.x,S.pen.y,1);cx.globalAlpha=.4+.3*Math.sin(S.t*5);cx.strokeStyle='#f4b400';cx.lineWidth=2;cx.beginPath();cx.arc(S.pen.x,S.pen.y,20,0,7);cx.stroke();cx.globalAlpha=1}
+  // player
+  const p=S.p,hid=hidden(p);cx.globalAlpha=hid?.55:1;cx.fillStyle='#1b2230';cx.beginPath();cx.arc(p.x,p.y,10,0,7);cx.fill();cx.fillStyle='#e0303f';cx.beginPath();cx.arc(p.x,p.y-4,10,Math.PI,0);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(p.x,p.y-14,3.2,0,7);cx.fill();cx.fillStyle='#ffd9b8';cx.beginPath();cx.arc(p.x,p.y+2,5.5,0,7);cx.fill();cx.globalAlpha=1;
+  if(S.carry)penguin(p.x+12,p.y-8,.62);
+  // homeowner
+  if(o.mode==='hunt'||o.mode==='return'||(o.mode==='opening'&&o.door>.85)){const b=Math.sin(o.run)*2;cx.fillStyle='#6a4ce2';rr(o.x-10,o.y-6+b,20,22,8);cx.fill();cx.fillStyle='#ffd9b8';cx.beginPath();cx.arc(o.x,o.y-12+b,8,0,7);cx.fill();cx.fillStyle='#4a3a2a';cx.beginPath();cx.arc(o.x,o.y-15+b,8,Math.PI,0);cx.fill();const fa=o.light?o.light.a:Math.PI/2;cx.strokeStyle='#6a4ce2';cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(o.x+Math.cos(fa)*4,o.y+b+Math.sin(fa)*4);cx.lineTo(o.x+Math.cos(fa)*10,o.y+b-2+Math.sin(fa)*10);cx.stroke();
+   cx.save();cx.translate(o.x+Math.cos(fa)*11,o.y+b-2+Math.sin(fa)*11);cx.rotate(fa);cx.fillStyle='#3b3f46';cx.fillRect(-2,-2.2,8,4.4);cx.fillStyle='#ffe066';cx.fillRect(5,-3,3,6);cx.restore();
+   if(o.mode==='return'){cx.font='12px sans-serif';cx.textAlign='center';cx.fillText('😮‍💨',o.x,o.y-26)}}
+  // bushes on top
+  for(const b of BUSHES){cx.fillStyle='#2e8b57';cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.fill();cx.fillStyle='#3aa56a';cx.beginPath();cx.arc(b.x-b.r*.3,b.y-b.r*.3,b.r*.6,0,7);cx.fill();cx.fillStyle='#fff';cx.globalAlpha=.8;cx.beginPath();cx.ellipse(b.x,b.y-b.r*.7,b.r*.7,b.r*.25,0,0,7);cx.fill();cx.globalAlpha=1;['#e0303f','#f4b400','#2f7de1'].forEach((c,i)=>{cx.fillStyle=c;cx.beginPath();cx.arc(b.x+Math.cos(i*2.1)*b.r*.55,b.y+Math.sin(i*2.1)*b.r*.55,2.2,0,7);cx.fill()})}
+  if(hid){cx.font='800 10.5px Nunito';cx.fillStyle='#1d6b45';cx.textAlign='center';cx.fillText('hidden',p.x,p.y-24)}
+  // thumb pad
+  if(PAD.on){const P=PAD,k=S.joy;cx.globalAlpha=.9;cx.fillStyle='rgba(255,255,255,.55)';cx.strokeStyle='rgba(15,61,112,.35)';cx.lineWidth=2;cx.beginPath();cx.arc(P.x,P.y,P.r,0,7);cx.fill();cx.stroke();cx.fillStyle='#e0303f';cx.beginPath();cx.arc(P.x+k.x*(P.r-18),P.y+k.y*(P.r-18),18,0,7);cx.fill();cx.fillStyle='rgba(255,255,255,.35)';cx.beginPath();cx.arc(P.x+k.x*(P.r-18)-5,P.y+k.y*(P.r-18)-5,7,0,7);cx.fill();cx.globalAlpha=1}
+  if(S.flash>0){cx.fillStyle=`rgba(224,48,63,${S.flash*.35})`;cx.fillRect(0,0,W,H)}
+  if(S.msgT>0){cx.globalAlpha=Math.min(1,S.msgT*2);cx.font='700 18px Fredoka';cx.textAlign='center';const w=cx.measureText(S.msg).width+30;cx.fillStyle='#fff';rr(W/2-w/2,196,w,36,18);cx.fill();cx.fillStyle='#0f3d70';cx.fillText(S.msg,W/2,220);cx.globalAlpha=1}
+}
+function penguin(x,y,s){cx.save();cx.translate(x,y);cx.scale(s,s);cx.fillStyle='#1b2230';cx.beginPath();cx.ellipse(0,0,11,15,0,0,7);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.ellipse(0,3,7,10,0,0,7);cx.fill();cx.fillStyle='#f4a62a';cx.beginPath();cx.moveTo(-3,-6);cx.lineTo(3,-6);cx.lineTo(0,-2);cx.fill();cx.fillStyle='#e0303f';cx.fillRect(-9,-3,18,4);cx.fillStyle='#fff';cx.beginPath();cx.arc(-3,-9,1.6,0,7);cx.arc(3,-9,1.6,0,7);cx.fill();cx.restore()}
+// floating thumb pad: appears where you touch, stays pinned until you let go
+const PAD={x:0,y:0,r:46,on:false};let padId=null;
+function pos(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+function setJoy(q){let dx=(q.x-PAD.x)/(PAD.r-18),dy=(q.y-PAD.y)/(PAD.r-18);const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}S.joy={x:dx,y:dy}}
+cv.addEventListener('pointerdown',e=>{if(padId!==null)return;const q=pos(e);PAD.x=q.x;PAD.y=q.y;PAD.on=true;padId=e.pointerId;cv.setPointerCapture(e.pointerId);S.joy={x:0,y:0}});
+cv.addEventListener('pointermove',e=>{if(e.pointerId===padId)setJoy(pos(e))});
+['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,e=>{if(e.pointerId===padId){padId=null;PAD.on=false;S.joy={x:0,y:0}}}));
+function gameOver(){document.getElementById('ovh').textContent=S.msg||'🚨 Busted!';document.getElementById('fin').textContent=S.score;document.getElementById('finTx').textContent=`points · ${S.n} penguin${S.n===1?'':'s'} in the car`;document.getElementById('lb1').innerHTML=lbHtml();document.getElementById('over').classList.add('on');
+  if(TOKEN&&GAME)rpc('game_submit',{p_game:GAME,p_token:TOKEN,p_score:S.score,p_penguins:S.n}).then(b=>{BOARD=b;document.getElementById('lb1').innerHTML=lbHtml();document.getElementById('lb0').innerHTML=lbHtml()}).catch(()=>{})}
+document.getElementById('go').onclick=()=>{document.getElementById('start').classList.remove('on');reset()};
+document.getElementById('again').onclick=()=>{document.getElementById('over').classList.remove('on');reset()};
+reset();
+const REC=location.search.includes('rec');let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);draw();requestAnimationFrame(loop)}
+if(!REC)requestAnimationFrame(loop);
+window.__S=()=>S;window.__step=dt=>{step(dt);draw()};window.__start=()=>{document.getElementById('start').classList.remove('on');reset()};window.__over=gameOver;window.__inBeam=inBeam;window.__hidden=hidden;window.__inSolid=inSolid;window.__lvl=lvl;
+document.getElementById('x').onclick=()=>parent.postMessage('game-close','*');
+</script></body></html>
