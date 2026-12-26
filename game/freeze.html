@@ -195,4 +195,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);draw();req
 if(!REC)requestAnimationFrame(loop);
 window.__S=()=>S;window.__step=dt=>{step(dt);draw()};window.__start=()=>{document.getElementById('start').classList.remove('on');reset()};window.__over=gameOver;window.__inBeam=inBeam;window.__hidden=hidden;window.__inSolid=inSolid;window.__lvl=lvl;
 document.getElementById('x').onclick=()=>parent.postMessage('game-close','*');
+
+// after the freeze: the same screen becomes a read-only final scoreboard
+if(new URLSearchParams(location.search).has('final')){const st=document.querySelector('#start .card');st.querySelector('.tag').textContent='❄️ The freeze is over';st.querySelector('h1').textContent='Freeze Frenzy final scores';st.querySelector('p').textContent='Thanks for playing! Here’s how everyone finished the Christmas freeze.';document.getElementById('go').hidden=true}
 </script></body></html>
