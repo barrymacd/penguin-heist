@@ -10,12 +10,12 @@ html,body{margin:0;height:100%;background:#eaf6ff;font-family:Nunito,sans-serif;
 .hud b{font:700 22px Fredoka;color:#0f3d70}.hud .lv{background:#fff;border:1.5px solid #cfe6fb;border-radius:999px;padding:3px 10px}
 canvas{display:block;border-radius:22px;box-shadow:0 8px 24px rgba(30,70,120,.18);touch-action:none}
 .tip{font:700 13px Nunito;color:#5b85b3;margin-top:8px;text-align:center;padding:0 14px}
-.scr{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(15,40,70,.45);padding:20px}.scr.on{display:flex}
+.scr{position:absolute;inset:0;display:none;align-items:flex-start;justify-content:center;background:rgba(15,40,70,.45);padding:20px;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}.scr .card{margin:auto 0}.scr.on{display:flex}
 .card{background:#fff;border-radius:26px;padding:22px 20px 18px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .card h1{font:700 28px/1.05 Fredoka;color:#e0303f;margin:4px 0 6px}.card h2{font:700 24px Fredoka;color:#0f3d70;margin:2px 0 4px}
 .card p{font:700 14.5px/1.45 Nunito;color:#4a5260;margin:6px 0 12px}.card .big{font:700 46px Fredoka;color:#0f3d70;margin:2px 0}
 .btn{border:0;background:#e0303f;color:#fff;font:800 16px Nunito;border-radius:999px;padding:12px 28px;cursor:pointer}
-.lb{text-align:left;margin:8px 0 14px;background:#f4f8fc;border-radius:16px;padding:8px 12px}.lb div{display:flex;justify-content:space-between;font:800 14px Nunito;color:#1b2230;padding:4px 0}.lb div.me{color:#e0303f}
+.lb{text-align:left;margin:8px 0 14px;background:#f4f8fc;border-radius:16px;padding:8px 12px}.lb div{display:flex;justify-content:space-between;font:800 14px Nunito;color:#1b2230;padding:4px 0}.lb div.me{color:#e0303f}.lbl{max-height:172px;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-right:-6px;padding-right:6px}.lbn{color:#8a919c;font:700 11.5px Nunito;text-align:center;margin-top:2px}
 .nm{text-align:left;margin:2px 0 10px}.nm label{display:block;font:800 12.5px Nunito;color:#5b85b3;margin-bottom:5px}.nm div{display:flex;gap:8px}.nm input{-webkit-user-select:text;user-select:text;flex:1;min-width:0;font:700 16px Nunito;padding:10px 12px;border:1.5px solid #cfe6fb;border-radius:14px;outline:none}.nm input:focus{border-color:#2f7de1}.btn.sm{padding:10px 18px;font-size:15px}.nm small{display:block;font:800 12.5px Nunito;color:#16a05a;min-height:16px;margin-top:5px}.nm small.err{color:#d23b48}
 .tag{display:inline-block;font:800 11.5px Nunito;color:#1d4f86;background:#e6f4ff;border-radius:999px;padding:3px 10px}
 </style></head><body>
@@ -44,10 +44,11 @@ const ls=k=>{try{const v=localStorage.getItem(k);return v&&v[0]==='"'?JSON.parse
 async function rpc(fn,args){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(j&&j.message||'Could not reach the game');return j}
 let BOARD=null;const escH=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lbHtml(){const head='<div style="color:#5b85b3;font-size:12px">FREEZE HIGH SCORES</div>';if(!BOARD)return head+'<div style="color:#8a919c">Loading…</div>';
-  const rows=BOARD.top||[],my=(ls('ff-name')||'').toLowerCase();let h=rows.length?rows.slice(0,8).map((r,i)=>`<div class="${r.mine&&r.name.toLowerCase()===my?'me':''}"><span>${i+1}. ${escH(r.name)} · ${escH((r.team||'').replace(/^The /,''))}</span><span>${r.best}</span></div>`).join(''):'<div style="color:#8a919c">No scores yet. Be the first!</div>';
+  const rows=BOARD.top||[],my=(ls('ff-name')||'').toLowerCase();let h=rows.length?'<section class="lbl">'+rows.map((r,i)=>`<div class="${r.mine&&r.name.toLowerCase()===my?'me':''}"><span>${i+1}. ${escH(r.name)} · ${escH((r.team||'').replace(/^The /,''))}</span><span>${r.best}</span></div>`).join('')+'</section>'+(rows.length>6?`<p class="lbn">${rows.length} scores · scroll for more</p>`:''):'<div style="color:#8a919c">No scores yet. Be the first!</div>';
   if(!TOKEN)h+='<div style="color:#8a919c;font-size:12px">Join your family in the app to save scores.</div>';return head+h}
-async function loadBoard(){try{BOARD=await rpc('game_board',{p_game:GAME,p_token:TOKEN||''})}catch(e){BOARD={top:[]}}document.getElementById('lb0').innerHTML=lbHtml()}
-document.getElementById('lb0').innerHTML=lbHtml();loadBoard();
+async function showMine(){document.querySelectorAll('.lbl').forEach(l=>{const m=l.querySelector('.me');if(m)l.scrollTop=m.offsetTop-l.offsetTop-l.clientHeight/2+m.offsetHeight/2})}
+async function loadBoard(){try{BOARD=await rpc('game_board',{p_game:GAME,p_token:TOKEN||''})}catch(e){BOARD={top:[]}}document.getElementById('lb0').innerHTML=lbHtml(),requestAnimationFrame(showMine)}
+document.getElementById('lb0').innerHTML=lbHtml(),requestAnimationFrame(showMine);loadBoard();
 let S;
 function spawnPenguin(){for(let k=0;k<200;k++){const p={x:30+rnd()*300,y:50+rnd()*440};if(inSolid(p,16)||BUSHES.some(b=>Math.hypot(b.x-p.x,b.y-p.y)<b.r+16)||Math.hypot(p.x-CAR.x,p.y-CAR.y)<110||Math.hypot(p.x-S.p.x,p.y-S.p.y)<120)continue;return p}return {x:60,y:80}}
 function inSolid(p,m=0){return SOLIDS.some(s=>p.x>s.x-m&&p.x<s.x+s.w+m&&p.y>s.y-m&&p.y<s.y+s.h+m)}
@@ -159,7 +160,7 @@ function setJoy(q){let dx=(q.x-PAD.x)/(PAD.r-18),dy=(q.y-PAD.y)/(PAD.r-18);const
 cv.addEventListener('pointerdown',e=>{if(padId!==null)return;const q=pos(e);PAD.x=q.x;PAD.y=q.y;PAD.on=true;padId=e.pointerId;cv.setPointerCapture(e.pointerId);S.joy={x:0,y:0}});
 cv.addEventListener('pointermove',e=>{if(e.pointerId===padId)setJoy(pos(e))});
 ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,e=>{if(e.pointerId===padId){padId=null;PAD.on=false;S.joy={x:0,y:0}}}));
-function gameOver(){document.getElementById('ovh').textContent=S.msg||'🚨 Busted!';document.getElementById('fin').textContent=S.score;document.getElementById('finTx').textContent=`points · ${S.n} penguin${S.n===1?'':'s'} in the car`;document.getElementById('lb1').innerHTML=lbHtml();document.getElementById('over').classList.add('on');
+function gameOver(){document.getElementById('ovh').textContent=S.msg||'🚨 Busted!';document.getElementById('fin').textContent=S.score;document.getElementById('finTx').textContent=`points · ${S.n} penguin${S.n===1?'':'s'} in the car`;document.getElementById('lb1').innerHTML=lbHtml(),requestAnimationFrame(showMine);document.getElementById('over').classList.add('on');
   const f=document.getElementById('nameF'),msg=document.getElementById('nmMsg'),inp=document.getElementById('nm'),sv=document.getElementById('save');
   f.style.display=TOKEN&&GAME&&S.score>0?'':'none';document.getElementById('noPts').style.display=TOKEN&&GAME&&S.score===0?'':'none';msg.textContent='';msg.className='';sv.disabled=false;sv.textContent='Save';inp.disabled=false;inp.value=ls('ff-name')||'';
   f.dataset.score=S.score;f.dataset.n=S.n}
@@ -167,7 +168,7 @@ document.getElementById('nameF').addEventListener('submit',async e=>{e.preventDe
   if(!name){msg.textContent='Type a name first.';msg.className='err';inp.focus();return}
   sv.disabled=true;sv.textContent='Saving…';
   try{const r=await rpc('game_submit',{p_game:GAME,p_token:TOKEN,p_name:name,p_score:+f.dataset.score,p_penguins:+f.dataset.n});try{localStorage.setItem('ff-name',name)}catch(_){}
-    BOARD=r.board;document.getElementById('lb1').innerHTML=lbHtml();document.getElementById('lb0').innerHTML=lbHtml();inp.disabled=true;sv.textContent='Saved ✓';
+    BOARD=r.board;document.getElementById('lb1').innerHTML=lbHtml(),requestAnimationFrame(showMine);document.getElementById('lb0').innerHTML=lbHtml(),requestAnimationFrame(showMine);inp.disabled=true;sv.textContent='Saved ✓';
     msg.textContent=r.best>+f.dataset.score?`Saved. ${name}'s best is still ${r.best}.`:`Saved! That's #${r.rank} on the board.`;msg.className=''}
   catch(err){sv.disabled=false;sv.textContent='Save';msg.textContent=err.message;msg.className='err'}});
 document.getElementById('go').onclick=()=>{document.getElementById('start').classList.remove('on');reset()};
