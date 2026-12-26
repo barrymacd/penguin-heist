@@ -408,7 +408,6 @@ label.f{display:grid;gap:6px;font-weight:700}
 .ffz-btn.fin{border-color:#f3d27a;background:linear-gradient(100deg,#fff 0%,#fff6dc 100%);color:#7a5a00;box-shadow:0 3px 12px rgba(190,140,20,.12)}.ffz-btn.fin .ffz-go{color:#c99400}
 .cnpic{display:block;border:2px dashed var(--line);border-radius:12px;padding:9px 12px;font:800 14px Nunito;color:var(--soft);cursor:pointer;text-align:center}.cnpic.has{border-style:solid;border-color:#9fd3b4;color:#1d6b45;background:#effaf3}.cnpic input{position:absolute;opacity:0;width:1px;height:1px}
 .phbtn.cnph{height:auto;margin:10px 0 4px;border-radius:14px;overflow:hidden}.phbtn.cnph img{display:block;width:100%;max-height:420px;object-fit:cover}
-.cnrich{min-height:84px;max-height:320px;overflow-y:auto;width:100%;box-sizing:border-box;font:inherit;line-height:1.45;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;outline:none}.cnrich:focus{border-color:var(--gold,#f4b400)}.cnrich:empty:before{content:attr(data-ph);color:var(--soft);pointer-events:none}
 </style>
 </head>
 <body>
@@ -613,7 +612,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <div class="usage" id="usage"><b>Free plan usage</b><div id="usageBody" class="note">Tap refresh to check.</div><button class="linkbtn" type="button" id="usageBtn">Refresh usage</button></div>
     <div class="usage" id="pollAdm" hidden><b>Family vote</b><div id="pollAdmBody" class="note"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><button class="btn small ghost" type="button" id="pollClose">Close vote now</button><button class="btn small ghost" type="button" id="pollDel">Remove from page</button><input type="datetime-local" id="pollTo" style="font:inherit;padding:6px;border-radius:10px;border:1px solid var(--line)"><button class="btn small ghost" type="button" id="pollExt">Extend to this time</button></div></div>
     <div class="usage" id="seenBox"><b>Last seen</b> <span class="note">(only you can see this)</span><div id="seenBody" class="note">Tap refresh to check.</div><button class="linkbtn" type="button" id="seenBtn">Refresh last seen</button></div>
-    <form class="addf cnform" id="cnForm"><label class="f">Post a commissioner's note<div id="cnText" class="cnrich" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Shows in the feed for everyone, with no points attached. Bold text you paste stays bold."></div></label><label class="cnpic"><input type="file" id="cnPhoto" accept="image/*"><span id="cnPhotoTx">📷 Add a photo (optional)</span></label><button class="btn small" type="submit" id="cnGo">Post note</button></form>
+    <form class="addf cnform" id="cnForm"><label class="f">Post a commissioner's note<textarea id="cnText" maxlength="1000" rows="3" placeholder="Shows in the feed for everyone, with no points attached."></textarea></label><label class="cnpic"><input type="file" id="cnPhoto" accept="image/*"><span id="cnPhotoTx">📷 Add a photo (optional)</span></label><button class="btn small" type="submit" id="cnGo">Post note</button></form>
     <div id="plist"></div>
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
   </div>
@@ -625,7 +624,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <label class="sw"><input type="checkbox" id="nfQuiet" checked><span class="knob" aria-hidden="true"></span><span class="swt"><b>Quiet at night</b><small>Nothing from 10pm to 7am. It'll be waiting in the feed.</small></span></label>
   </div>
   <div class="updrow"><button type="button" class="btn small ghost" id="updBtn">Check for updates</button></div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v4.8 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v4.9 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -942,7 +941,7 @@ function renderFeed(force){
   if(onlyNew&&!rest.length&&!pins.length){$('#feed').innerHTML='<div class="empty">You\'re all caught up.</div>';return}
   const shown=[...pins,...rest];
   $('#feed').innerHTML=shown.map(l=>{
-    if(l.type==='note')return `<article class="post cnote${isNewPost(l)?' isnew':''}" data-id="${esc(l.id)}"><div class="pb"><div class="cnhead">${isNewPost(l)?'<span class="newtag">New</span> ':''}<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M18 8a3 3 0 0 1 0 6M10 8v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-5M12 8l4.6-3.8A.9.9 0 0 1 18 5v12a.9.9 0 0 1-1.4.8L12 14H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Commissioner's note<span class="pin">📌 Pinned</span></div>${editNote===l.id?`<textarea class="cnedit" id="cnEditTa" maxlength="999" rows="5">${esc(noteBody(l))}</textarea><div class="cnbtns"><button type="button" class="btn small" data-savenote="${esc(l.id)}">Save</button><button type="button" class="btn small ghost" data-cancelnote="1">Cancel</button></div>`:`<div class="cnbody${notesOpen.has(l.id)?'':' clip'}" data-cnb="${esc(l.id)}">${boldHtml(noteBody(l))}</div><button type="button" class="cntog" data-cnt="${esc(l.id)}">${notesOpen.has(l.id)?'Show less ▴':'Show more ▾'}</button>`}${thumbs.get(l.id)?`<button class="phbtn cnph" data-full="${esc(l.id)}" aria-label="Open full photo"><img alt="Commissioner photo" src="${esc(thumbs.get(l.id))}"></button>`:''}<div class="meta">${esc(when(l.at))}${noteEdited(l)?' · edited':''} · from the commissioner</div>${isAdmin()&&editNote!==l.id?`<div class="cnadm"><button class="del" data-editnote="${esc(l.id)}">Edit</button><button class="del" data-del="${esc(l.id)}">${pending===l.id?'Tap again to delete':'Delete'}</button></div>`:''}${socialHtml(l)}</div></article>`;
+    if(l.type==='note')return `<article class="post cnote${isNewPost(l)?' isnew':''}" data-id="${esc(l.id)}"><div class="pb"><div class="cnhead">${isNewPost(l)?'<span class="newtag">New</span> ':''}<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M18 8a3 3 0 0 1 0 6M10 8v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-5M12 8l4.6-3.8A.9.9 0 0 1 18 5v12a.9.9 0 0 1-1.4.8L12 14H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Commissioner's note<span class="pin">📌 Pinned</span></div>${editNote===l.id?`<textarea class="cnedit" id="cnEditTa" maxlength="999" rows="5">${esc(noteBody(l))}</textarea><div class="cnbtns"><button type="button" class="btn small" data-savenote="${esc(l.id)}">Save</button><button type="button" class="btn small ghost" data-cancelnote="1">Cancel</button></div>`:`<div class="cnbody${notesOpen.has(l.id)?'':' clip'}" data-cnb="${esc(l.id)}">${esc(noteBody(l))}</div><button type="button" class="cntog" data-cnt="${esc(l.id)}">${notesOpen.has(l.id)?'Show less ▴':'Show more ▾'}</button>`}${thumbs.get(l.id)?`<button class="phbtn cnph" data-full="${esc(l.id)}" aria-label="Open full photo"><img alt="Commissioner photo" src="${esc(thumbs.get(l.id))}"></button>`:''}<div class="meta">${esc(when(l.at))}${noteEdited(l)?' · edited':''} · from the commissioner</div>${isAdmin()&&editNote!==l.id?`<div class="cnadm"><button class="del" data-editnote="${esc(l.id)}">Edit</button><button class="del" data-del="${esc(l.id)}">${pending===l.id?'Tap again to delete':'Delete'}</button></div>`:''}${socialHtml(l)}</div></article>`;
     let [title,b,cls]=label(l);if(l.voided&&l.type!=='start'){b='0 · points voided';cls='zero'}else if(l.sameDay){b='0 · same day as steal';cls='zero'}
     const th=thumbs.get(l.id),mayDel=isAdmin()||(me&&l.player_id===me.player_id);
     const canAdd=isAdmin()||(myTeam()&&(l.team_id===myTeam()||l.raider_id===myTeam()));
@@ -1245,7 +1244,7 @@ const ORN_SHAPE={round:['M37 22a28 28 0 1 1 -0.01 0Z',49],tear:['M37 20C52 34 64
  bell:['M37 20c13 0 19 10 20 22l2 22c1 6 5 8 7 10H8c2-2 6-4 7-10l2-22C18 30 24 20 37 20Z',47],
  star:['M37 18l8.6 17.8 19.4 2.6-14.2 13.4 3.6 19.2L37 61.6 19.6 71l3.6-19.2L9 38.4l19.4-2.6Z',48],
  diamond:['M37 18L63 50 37 82 11 50Z',50],coal:['M20 34c6-10 26-12 36-4 9 7 11 22 6 33-6 12-28 16-40 8-11-7-10-26-2-37Z',51]};
-let boardView='board';const APP_VER='v4.8';
+let boardView='board';const APP_VER='v4.9';
 const ornHr=t=>+new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}).format(new Date(t))%24;
 const ornGap=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?` ${m%60} min`:''}`};
 /* On a Roll: Central calendar days; Dec 25 (freeze) doesn't break a streak. */
@@ -1482,13 +1481,13 @@ try{nfPaint()}catch(e){}
 async function nfInit(){nfPaint();if(!NF_OK||!(nf.steals||nf.social))return;
   if(Notification.permission!=='granted'||!token){nf.steals=false;nf.social=false;store.set('ph-nf',JSON.stringify(nf));nfPaint();return}
   try{await nfSub()}catch(e){if(!(await nfCurrent())){nf.steals=false;nf.social=false;store.set('ph-nf',JSON.stringify(nf));nfPaint()}}}
-$('#cnForm').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin())return;const b=cnGet();if(b.length>1000){banner('That note is too long. Keep it under 1,000 characters.');return}if(!b){banner('Write the note first.');return}
+$('#cnForm').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin())return;const b=$('#cnText').value.trim();if(!b){banner('Write the note first.');return}
   const g=$('#cnGo');g.disabled=true;g.textContent='Posting…';
   const pf=$('#cnPhoto').files[0];let fit=null;
   try{if(pf)fit=await fitPhoto(pf)}catch(err){banner(err.message);g.disabled=false;g.textContent='Post note';return}
   try{const id=await rpc('admin_post_note',{p_game:game,p_admin:admin,p_body:b});
-    if(fit&&id){try{await rpc('admin_add_photo',{p_game:game,p_admin:admin,p_log:id,p_photo:fit.data,p_thumb:fit.thumb});if(fit.thumb){thumbs.set(id,fit.thumb);idb.set('t:'+id,fit.thumb)}idb.set('f:'+id,fit.data)}catch(err){banner('The note posted, but the photo didn\'t: '+err.message);cnClear();cnPhotoReset();refresh();g.disabled=false;g.textContent='Post note';return}}
-    cnClear();cnPhotoReset();banner('Note posted to the feed.');refresh()}catch(err){banner(err.message)}
+    if(fit&&id){try{await rpc('admin_add_photo',{p_game:game,p_admin:admin,p_log:id,p_photo:fit.data,p_thumb:fit.thumb});if(fit.thumb){thumbs.set(id,fit.thumb);idb.set('t:'+id,fit.thumb)}idb.set('f:'+id,fit.data)}catch(err){banner('The note posted, but the photo didn\'t: '+err.message);$('#cnText').value='';cnPhotoReset();refresh();g.disabled=false;g.textContent='Post note';return}}
+    $('#cnText').value='';cnPhotoReset();banner('Note posted to the feed.');refresh()}catch(err){banner(err.message)}
   g.disabled=false;g.textContent='Post note'});
 const RULE_ID='2026-12-10-decoy';
 document.addEventListener('click',e=>{if(!e.target.closest('[data-rulelink]'))return;const li=$('#ruleDisplay');if(!li)return;
@@ -2024,34 +2023,6 @@ try{if(new URLSearchParams(location.search).has('v'))history.replaceState(null,'
 /* v4.7: optional photo on a commissioner's note */
 function cnPhotoReset(){$('#cnPhoto').value='';$('#cnPhotoTx').textContent='📷 Add a photo (optional)';$('#cnPhoto').closest('.cnpic').classList.remove('has')}
 $('#cnPhoto').addEventListener('change',()=>{const f=$('#cnPhoto').files[0];$('#cnPhotoTx').textContent=f?'📷 Photo added · tap to change':'📷 Add a photo (optional)';$('#cnPhoto').closest('.cnpic').classList.toggle('has',!!f)});
-
-/* v4.8: bold text pasted into a commissioner's note stays bold. Stored as **bold** in the note's text, shown as real bold. */
-function boldHtml(s){return esc(s).replace(/\*\*([^\n]+?)\*\*/g,'<b>$1</b>')}
-function isBoldEl(el){if(el.nodeType!==1)return null;const fw=(el.style&&el.style.fontWeight)||'';if(fw)return fw==='bold'||fw==='bolder'||+fw>=600;return /^(B|STRONG|H1|H2|H3|H4)$/.test(el.tagName)?true:null}
-// clipboard HTML -> safe bits: text, <b>, line breaks. Nothing else survives (no links, styles, scripts).
-function cleanPaste(html){const doc=new DOMParser().parseFromString(html,'text/html'),out=document.createElement('div');
-  const block=/^(P|DIV|LI|H1|H2|H3|H4|H5|H6|TR|BLOCKQUOTE)$/;
-  (function walk(n,bold,dst){for(const c of n.childNodes){
-    if(c.nodeType===3){const s=c.nodeValue.replace(/[\r\n]+/g,' ');if(!s)continue;if(bold){let b=dst.lastChild;if(!(b&&b.nodeName==='B')){b=document.createElement('b');dst.appendChild(b)}b.appendChild(document.createTextNode(s))}else dst.appendChild(document.createTextNode(s))}
-    else if(c.nodeType===1){if(/^(SCRIPT|STYLE|HEAD|META|TITLE)$/.test(c.tagName))continue;
-      if(c.tagName==='BR'){dst.appendChild(document.createElement('br'));continue}
-      const bl=block.test(c.tagName);if(bl&&dst.lastChild&&dst.lastChild.nodeName!=='BR')dst.appendChild(document.createElement('br'));
-      if(c.tagName==='LI')dst.appendChild(document.createTextNode('• '));
-      const k=isBoldEl(c);walk(c,k===null?bold:k,dst);
-      if(bl&&dst.lastChild&&dst.lastChild.nodeName!=='BR')dst.appendChild(document.createElement('br'))}}})(doc.body,false,out);
-  while(out.lastChild&&out.lastChild.nodeName==='BR')out.removeChild(out.lastChild);return out.innerHTML}
-// plain text (for example copied from a chat): **words** become bold, everything else stays plain
-function plainPaste(s){return esc(s).replace(/\*\*([^\n]+?)\*\*/g,'<b>$1</b>').replace(/\r?\n/g,'<br>')}
-function cnGet(){let s='';(function walk(n,bold){for(const c of n.childNodes){
-    if(c.nodeType===3){s+=c.nodeValue.replace(/\u00a0/g,' ')}
-    else if(c.nodeType===1){if(c.tagName==='BR'){s+='\n';continue}const bl=/^(DIV|P)$/.test(c.tagName);if(bl&&s&&!s.endsWith('\n'))s+='\n';
-      const k=isBoldEl(c),b=k===null?bold:k;if(b&&!bold){const inner=(()=>{const t=s;s='';walk(c,true);const r=s;s=t;return r})();const m=inner.match(/^(\s*)([\s\S]*?)(\s*)$/);s+=m[2]?m[1]+'**'+m[2].replace(/\n+/g,'**\n**')+'**'+m[3]:inner}else walk(c,b);
-      if(bl&&!s.endsWith('\n'))s+='\n'}}})($('#cnText'),false);
-  return s.replace(/\*\*\*\*/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
-function cnClear(){$('#cnText').innerHTML=''}
-$('#cnText').addEventListener('paste',e=>{const cd=e.clipboardData;if(!cd)return;e.preventDefault();const h=cd.getData('text/html'),p=cd.getData('text/plain');
-  const ins=h?cleanPaste(h):plainPaste(p||'');document.execCommand('insertHTML',false,ins||esc(p||''))});
-$('#cnText').addEventListener('drop',e=>e.preventDefault());
 
 }
 </script>
