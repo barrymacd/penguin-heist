@@ -66,13 +66,13 @@ function solidBetween(a,b){const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/5);for(
 function reset(){seed=11;S={score:0,n:0,t:0,p:{x:CAR.x,y:CAR.y-38},joy:{x:0,y:0},carry:false,state:'play',flash:0,msg:'',msgT:0,
   o:{mode:'in',door:0,x:DOOR.x,y:DOOR.y+16,face:Math.PI/2,ft:0,gx:0,gy:0,gT:0,run:0}};S.pen=spawnPenguin();S.msg='Grab the penguin!';S.msgT=2;hud()}
 // Difficulty ramps gently with each penguin delivered and levels off. The homeowner never gets as fast as you are, even while you carry a penguin (100).
-function lvl(){const n=S.n,ease=k=>1-Math.exp(-n/k);return {speed:50+38*ease(14),sweep:0.6+1.0*ease(12),range:140+60*ease(14),guessEvery:3.2-2.4*ease(10),err:140-110*ease(10),intel:0.2+0.75*ease(10),turn:0.6+1.6*ease(12)}}
+function lvl(n=S.n){const ease=k=>1-Math.exp(-n/k);return {speed:50+38*ease(14),sweep:0.6+1.0*ease(12),range:140+60*ease(14),guessEvery:3.2-2.4*ease(10),err:140-110*ease(10),intel:0.2+0.75*ease(10),turn:0.6+1.6*ease(12)}}
 function hud(){document.getElementById('sc').textContent=S.score;document.getElementById('lv').textContent='🐧 × '+S.n;
   const m=S.o.mode;document.getElementById('hm').textContent=m==='in'?'😴 Inside':m==='opening'?'🚪 Opening…':m==='return'?'🚶 Going in':'🔦 Searching'}
 function blocked(a,b){ // house, shed and bushes block line of sight
   const steps=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/6);for(let i=1;i<steps;i++){const q={x:a.x+(b.x-a.x)*i/steps,y:a.y+(b.y-a.y)*i/steps};if(inSolid(q))return true;if(BUSHES.some(z=>Math.hypot(z.x-q.x,z.y-q.y)<z.r*0.8)&&Math.hypot(q.x-b.x,q.y-b.y)>4)return true}return false}
 function hidden(p){return BUSHES.some(b=>Math.hypot(p.x-b.x,p.y-b.y)<b.r-4)}
-function inBeam(p){const o=S.o;if(o.mode!=='hunt'||!o.light)return false;const L=o.light,dx=p.x-L.x,dy=p.y-L.y,d=Math.hypot(dx,dy);if(d>L.range)return false;let da=Math.atan2(dy,dx)-L.a;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<L.half&&!hidden(p)&&!blocked(L,p)}
+function inBeam(p,o=S.o){if(o.mode!=='hunt'||!o.light)return false;const L=o.light,dx=p.x-L.x,dy=p.y-L.y,d=Math.hypot(dx,dy);if(d>L.range)return false;let da=Math.atan2(dy,dx)-L.a;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<L.half&&!hidden(p)&&!blocked(L,p)}
 function move(obj,vx,vy){const free=!inSolid(obj,9),nx={x:obj.x+vx,y:obj.y},ny={x:obj.x,y:obj.y+vy};if(!inSolid(nx,9)||!free&&!inSolid(nx,0))obj.x=nx.x;if(!inSolid({x:obj.x,y:ny.y},9)||!free&&!inSolid({x:obj.x,y:ny.y},0))obj.y=ny.y;obj.x=Math.max(16,Math.min(W-16,obj.x));obj.y=Math.max(FENCE.t+12,Math.min(H-14,obj.y))}
 function step(dt){if(S.state!=='play')return;S.t+=dt;S.msgT=Math.max(0,S.msgT-dt);S.flash=Math.max(0,S.flash-dt*1.5);const L=lvl(),o=S.o;
   const jm=Math.min(1,Math.hypot(S.joy.x,S.joy.y)),moving=jm>0.12;if(moving){const sp=(S.carry?100:125)*dt*jm,n=Math.hypot(S.joy.x,S.joy.y);move(S.p,S.joy.x/n*sp,S.joy.y/n*sp)}
@@ -80,6 +80,16 @@ function step(dt){if(S.state!=='play')return;S.t+=dt;S.msgT=Math.max(0,S.msgT-dt
   if(S.carry&&Math.abs(S.p.x-CAR.x)<CAR.w/2+8&&Math.abs(S.p.y-CAR.y)<CAR.h/2+10){S.carry=false;S.n++;const bonus=Math.max(0,Math.round(200-(S.t-(S.tGrab||0))*6));S.score+=100+bonus;S.msg=`Penguin ${S.n} in the car! +${100+bonus}`;S.msgT=1.8;if(o.mode!=='in')o.mode='return';S.pen=spawnPenguin();hud()}
   if(S.carry&&!S.tGrab)S.tGrab=S.t;if(!S.carry)S.tGrab=0;
   // homeowner
+  if(stepHO(o,L,dt))return;
+  // from penguin 40 on, a second homeowner (green coat) comes out with the first one. He starts slow and learns, just like the first did.
+  if(S.n>=40){if(!S.o2){S.o2={mode:'in',door:0,x:DOOR.x+14,y:DOOR.y+16,face:Math.PI/2,ft:0,gx:0,gy:0,gT:0,run:0,two:1};S.msg='😱 A second homeowner is home!';S.msgT=2.4}
+    const o2=S.o2;
+    if(o2.mode==='in'&&o.mode==='hunt'){o2.mode='hunt';o2.x=DOOR.x+14;o2.y=DOOR.y+16;o2.gx=o2.x;o2.gy=o2.y+60;o2.gT=0;o2.face=Math.PI/2}
+    else if(o2.mode==='return'&&o.mode==='hunt'){o2.mode='hunt';o2.gT=0}
+    else if(o2.mode==='hunt'&&o.mode!=='hunt')o2.mode='return';
+    if(stepHO(o2,lvl(S.n-40),dt))return}
+}
+function stepHO(o,L,dt){
   if(o.mode==='opening'){o.door=Math.min(1,o.door+dt*0.5);if(o.door>=1){o.mode='hunt';o.y=DOOR.y+16;o.gx=o.x;o.gy=o.y+60;o.gT=0;hud()}}
   else if(o.mode==='hunt'){o.gT-=dt;if(o.gT<=0||Math.hypot(o.gx-o.x,o.gy-o.y)<12){o.gT=L.guessEvery;if(rnd()>L.intel){ // early on he mostly just wanders the yard looking around
       let q;for(let k=0;k<30;k++){q={x:30+rnd()*300,y:FENCE.t+30+rnd()*440};if(!inSolid(q,16)&&Math.hypot(q.x-o.x,q.y-o.y)>60)break}o.gx=q.x;o.gy=q.y}
@@ -87,11 +97,11 @@ function step(dt){if(S.state!=='play')return;S.t+=dt;S.msgT=Math.max(0,S.msgT-dt
     const wp=route(o,{x:o.gx,y:o.gy}),dx=wp.x-o.x,dy=wp.y-o.y,d=Math.hypot(dx,dy);if(d>0.5){const ox=o.x,oy=o.y;move(o,dx/d*L.speed*dt,dy/d*L.speed*dt);o.run+=dt*12;if(Math.hypot(o.x-ox,o.y-oy)<L.speed*dt*0.2){o.stuck=(o.stuck||0)+dt;if(o.stuck>0.6){o.gT=0;o.stuck=0}}else o.stuck=0}
     const look=solidBetween(o,{x:o.gx,y:o.gy})?wp:{x:o.gx,y:o.gy},want=Math.atan2(look.y-o.y,look.x-o.x);let df=Math.atan2(Math.sin(want-o.face),Math.cos(want-o.face));o.face+=df*Math.min(1,dt*L.turn);o.ft+=dt*L.sweep;
     {const a=o.face+Math.sin(o.ft)*0.7;o.light={x:o.x+Math.cos(a)*13,y:o.y-2+Math.sin(a)*13,a,half:0.27,range:L.range}}
-    if(inBeam(S.p))return caught('🔦 Caught in the flashlight!');if(Math.hypot(S.p.x-o.x,S.p.y-o.y)<17)return caught('🚨 Tagged!')}
+    if(inBeam(S.p,o))return caught('🔦 Caught in the flashlight!');if(Math.hypot(S.p.x-o.x,S.p.y-o.y)<17)return caught('🚨 Tagged!')}
   else if(o.mode==='return'){o.light=null;const home={x:DOOR.x,y:DOOR.y+16},wp=route(o,home),dx=wp.x-o.x,dy=wp.y-o.y,d=Math.hypot(dx,dy);if(Math.hypot(home.x-o.x,home.y-o.y)>10&&d>0.5){move(o,dx/d*Math.max(L.speed,70)*dt,dy/d*Math.max(L.speed,70)*dt);o.run+=dt*12}else{o.mode='closing'}}
-  else if(o.mode==='closing'){o.door=Math.max(0,o.door-dt*1.2);if(o.door<=0){o.mode='in';hud()}}
-}
-function caught(msg){S.state='over';S.flash=1;S.msg=msg;S.msgT=2;S.joy={x:0,y:0};setTimeout(gameOver,1200)}
+  else if(o.mode==='closing'){if(!o.two&&S.o2&&S.o2.mode!=='in'&&S.o2.mode!=='closing'){o.door=1}else{o.door=Math.max(0,o.door-dt*1.2);if(o.door<=0){o.mode='in';hud()}}}
+  return false}
+function caught(msg){S.state='over';S.flash=1;S.msg=msg;S.msgT=2;S.joy={x:0,y:0};setTimeout(gameOver,1200);return true}
 function rr(x,y,w,h,r){cx.beginPath();cx.roundRect(x,y,w,h,r)}
 function draw(){const o=S.o;
   cx.fillStyle='#dcebe3';cx.fillRect(0,0,W,H);
@@ -133,17 +143,14 @@ function draw(){const o=S.o;
   cx.fillStyle='#2f7de1';rr(CAR.x-CAR.w/2,CAR.y-CAR.h/2,CAR.w,CAR.h,12);cx.fill();cx.fillStyle='#bfe0ff';rr(CAR.x-25,CAR.y-14,50,12,5);cx.fill();cx.font='800 9.5px Nunito';cx.fillStyle='#fff';cx.textAlign='center';cx.fillText('GETAWAY',CAR.x,CAR.y+12);
   for(let i=0;i<S.n&&i<8;i++)penguin(CAR.x-30+i*8.5,CAR.y-3,.38);
   // flashlight
-  if(o.mode==='hunt'&&o.light){const L=o.light;cx.save();cx.beginPath();cx.moveTo(L.x,L.y);
-    for(let k=0;k<=28;k++){const a=L.a-L.half+2*L.half*k/28;let r=6;for(;r<L.range;r+=4){const q={x:L.x+Math.cos(a)*r,y:L.y+Math.sin(a)*r};if(inSolid(q)||BUSHES.some(b=>Math.hypot(b.x-q.x,b.y-q.y)<b.r*0.8))break}cx.lineTo(L.x+Math.cos(a)*r,L.y+Math.sin(a)*r)}cx.closePath();const g=cx.createRadialGradient(L.x,L.y,6,L.x,L.y,L.range);g.addColorStop(0,'rgba(255,246,170,.85)');g.addColorStop(1,'rgba(255,246,170,.06)');cx.fillStyle=g;cx.fill();cx.restore()}
+  beam(o);if(S.o2)beam(S.o2);
   // penguin
   if(!S.carry){penguin(S.pen.x,S.pen.y,1);cx.globalAlpha=.4+.3*Math.sin(S.t*5);cx.strokeStyle='#f4b400';cx.lineWidth=2;cx.beginPath();cx.arc(S.pen.x,S.pen.y,20,0,7);cx.stroke();cx.globalAlpha=1}
   // player
   const p=S.p,hid=hidden(p);cx.globalAlpha=hid?.55:1;cx.fillStyle='#1b2230';cx.beginPath();cx.arc(p.x,p.y,10,0,7);cx.fill();cx.fillStyle='#e0303f';cx.beginPath();cx.arc(p.x,p.y-4,10,Math.PI,0);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(p.x,p.y-14,3.2,0,7);cx.fill();cx.fillStyle='#ffd9b8';cx.beginPath();cx.arc(p.x,p.y+2,5.5,0,7);cx.fill();cx.globalAlpha=1;
   if(S.carry)penguin(p.x+12,p.y-8,.62);
   // homeowner
-  if(o.mode==='hunt'||o.mode==='return'||(o.mode==='opening'&&o.door>.85)){const b=Math.sin(o.run)*2;cx.fillStyle='#6a4ce2';rr(o.x-10,o.y-6+b,20,22,8);cx.fill();cx.fillStyle='#ffd9b8';cx.beginPath();cx.arc(o.x,o.y-12+b,8,0,7);cx.fill();cx.fillStyle='#4a3a2a';cx.beginPath();cx.arc(o.x,o.y-15+b,8,Math.PI,0);cx.fill();const fa=o.light?o.light.a:Math.PI/2;cx.strokeStyle='#6a4ce2';cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(o.x+Math.cos(fa)*4,o.y+b+Math.sin(fa)*4);cx.lineTo(o.x+Math.cos(fa)*10,o.y+b-2+Math.sin(fa)*10);cx.stroke();
-   cx.save();cx.translate(o.x+Math.cos(fa)*11,o.y+b-2+Math.sin(fa)*11);cx.rotate(fa);cx.fillStyle='#3b3f46';cx.fillRect(-2,-2.2,8,4.4);cx.fillStyle='#ffe066';cx.fillRect(5,-3,3,6);cx.restore();
-   if(o.mode==='return'){cx.font='12px sans-serif';cx.textAlign='center';cx.fillText('😮‍💨',o.x,o.y-26)}}
+  drawHO(o,'#6a4ce2');if(S.o2)drawHO(S.o2,'#1f9e6e');
   // bushes on top
   for(const b of BUSHES){cx.fillStyle='#2e8b57';cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.fill();cx.fillStyle='#3aa56a';cx.beginPath();cx.arc(b.x-b.r*.3,b.y-b.r*.3,b.r*.6,0,7);cx.fill();cx.fillStyle='#fff';cx.globalAlpha=.8;cx.beginPath();cx.ellipse(b.x,b.y-b.r*.7,b.r*.7,b.r*.25,0,0,7);cx.fill();cx.globalAlpha=1;['#e0303f','#f4b400','#2f7de1'].forEach((c,i)=>{cx.fillStyle=c;cx.beginPath();cx.arc(b.x+Math.cos(i*2.1)*b.r*.55,b.y+Math.sin(i*2.1)*b.r*.55,2.2,0,7);cx.fill()})}
   if(hid){cx.font='800 10.5px Nunito';cx.fillStyle='#1d6b45';cx.textAlign='center';cx.fillText('hidden',p.x,p.y-24)}
@@ -151,6 +158,15 @@ function draw(){const o=S.o;
   if(PAD.on){const P=PAD,k=S.joy;cx.globalAlpha=.9;cx.fillStyle='rgba(255,255,255,.55)';cx.strokeStyle='rgba(15,61,112,.35)';cx.lineWidth=2;cx.beginPath();cx.arc(P.x,P.y,P.r,0,7);cx.fill();cx.stroke();cx.fillStyle='#e0303f';cx.beginPath();cx.arc(P.x+k.x*(P.r-18),P.y+k.y*(P.r-18),18,0,7);cx.fill();cx.fillStyle='rgba(255,255,255,.35)';cx.beginPath();cx.arc(P.x+k.x*(P.r-18)-5,P.y+k.y*(P.r-18)-5,7,0,7);cx.fill();cx.globalAlpha=1}
   if(S.flash>0){cx.fillStyle=`rgba(224,48,63,${S.flash*.35})`;cx.fillRect(0,0,W,H)}
   if(S.msgT>0){cx.globalAlpha=Math.min(1,S.msgT*2);cx.font='700 18px Fredoka';cx.textAlign='center';const w=cx.measureText(S.msg).width+30;cx.fillStyle='#fff';rr(W/2-w/2,196,w,36,18);cx.fill();cx.fillStyle='#0f3d70';cx.fillText(S.msg,W/2,220);cx.globalAlpha=1}
+}
+function beam(o){
+  if(o.mode==='hunt'&&o.light){const L=o.light;cx.save();cx.beginPath();cx.moveTo(L.x,L.y);
+    for(let k=0;k<=28;k++){const a=L.a-L.half+2*L.half*k/28;let r=6;for(;r<L.range;r+=4){const q={x:L.x+Math.cos(a)*r,y:L.y+Math.sin(a)*r};if(inSolid(q)||BUSHES.some(b=>Math.hypot(b.x-q.x,b.y-q.y)<b.r*0.8))break}cx.lineTo(L.x+Math.cos(a)*r,L.y+Math.sin(a)*r)}cx.closePath();const g=cx.createRadialGradient(L.x,L.y,6,L.x,L.y,L.range);g.addColorStop(0,'rgba(255,246,170,.85)');g.addColorStop(1,'rgba(255,246,170,.06)');cx.fillStyle=g;cx.fill();cx.restore()}
+}
+function drawHO(o,col){
+  if(o.mode==='hunt'||o.mode==='return'||(o.mode==='opening'&&o.door>.85)){const b=Math.sin(o.run)*2;cx.fillStyle=col;rr(o.x-10,o.y-6+b,20,22,8);cx.fill();cx.fillStyle='#ffd9b8';cx.beginPath();cx.arc(o.x,o.y-12+b,8,0,7);cx.fill();cx.fillStyle='#4a3a2a';cx.beginPath();cx.arc(o.x,o.y-15+b,8,Math.PI,0);cx.fill();const fa=o.light?o.light.a:Math.PI/2;cx.strokeStyle=col;cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(o.x+Math.cos(fa)*4,o.y+b+Math.sin(fa)*4);cx.lineTo(o.x+Math.cos(fa)*10,o.y+b-2+Math.sin(fa)*10);cx.stroke();
+   cx.save();cx.translate(o.x+Math.cos(fa)*11,o.y+b-2+Math.sin(fa)*11);cx.rotate(fa);cx.fillStyle='#3b3f46';cx.fillRect(-2,-2.2,8,4.4);cx.fillStyle='#ffe066';cx.fillRect(5,-3,3,6);cx.restore();
+   if(o.mode==='return'){cx.font='12px sans-serif';cx.textAlign='center';cx.fillText('😮‍💨',o.x,o.y-26)}}
 }
 function penguin(x,y,s){cx.save();cx.translate(x,y);cx.scale(s,s);cx.fillStyle='#1b2230';cx.beginPath();cx.ellipse(0,0,11,15,0,0,7);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.ellipse(0,3,7,10,0,0,7);cx.fill();cx.fillStyle='#f4a62a';cx.beginPath();cx.moveTo(-3,-6);cx.lineTo(3,-6);cx.lineTo(0,-2);cx.fill();cx.fillStyle='#e0303f';cx.fillRect(-9,-3,18,4);cx.fillStyle='#fff';cx.beginPath();cx.arc(-3,-9,1.6,0,7);cx.arc(3,-9,1.6,0,7);cx.fill();cx.restore()}
 // floating thumb pad: appears where you touch, stays pinned until you let go
