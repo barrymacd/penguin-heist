@@ -408,6 +408,8 @@ label.f{display:grid;gap:6px;font-weight:700}
 .ffz-btn.fin{border-color:#f3d27a;background:linear-gradient(100deg,#fff 0%,#fff6dc 100%);color:#7a5a00;box-shadow:0 3px 12px rgba(190,140,20,.12)}.ffz-btn.fin .ffz-go{color:#c99400}
 .cnpic{display:block;border:2px dashed var(--line);border-radius:12px;padding:9px 12px;font:800 14px Nunito;color:var(--soft);cursor:pointer;text-align:center}.cnpic.has{border-style:solid;border-color:#9fd3b4;color:#1d6b45;background:#effaf3}.cnpic input{position:absolute;opacity:0;width:1px;height:1px}
 .phbtn.cnph{height:auto;margin:10px 0 4px;border-radius:14px;overflow:hidden}.phbtn.cnph img{display:block;width:100%;max-height:420px;object-fit:cover}
+.pts{text-align:right}.ptat{font:700 11px/1.25 Nunito;color:var(--soft);white-space:nowrap;margin-top:3px;text-align:right}.tb{background:#fff1c2;color:#7a5a00;border-radius:7px;padding:1px 6px;font-weight:800}.ptat.tb{display:inline-block}.tietag{display:block;font:800 10px Nunito;letter-spacing:.05em;text-transform:uppercase;color:#7a5a00}
+.tbkey{font:700 12.5px Nunito;color:var(--soft);margin:8px 2px 0}.tbkey .tb{font-size:12px}
 </style>
 </head>
 <body>
@@ -625,7 +627,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <label class="sw"><input type="checkbox" id="nfQuiet" checked><span class="knob" aria-hidden="true"></span><span class="swt"><b>Quiet at night</b><small>Nothing from 10pm to 7am. It'll be waiting in the feed.</small></span></label>
   </div>
   <div class="updrow"><button type="button" class="btn small ghost" id="updBtn">Check for updates</button></div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v4.10 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v4.11 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -920,8 +922,13 @@ function renderBoard(){
   const {s}=compute();
   if(!teams.length){$('#board').innerHTML='<div class="empty">No families yet. The first family to register starts the list.</div>';return}
   const rows=teams.map(t=>({t,...s[t.id]})).sort(rankCmp);
-  $('#board').innerHTML=rows.map((r,i)=>`<div class="row${i===0&&r.pts>0?' first':''}" data-team="${esc(r.t.id)}" role="button" tabindex="0" aria-label="Points over time for ${esc(r.t.name)}"><div class="rank">${i+1}</div><div><div class="tn">${avatar(r.t.avatar,36)}${esc(r.t.name)}</div><div class="stats">${r.steals} steals · ${r.daily} yard pics · ${r.catches} catches · caught ${r.caught}× · held ${hrs(r.hold)}</div></div><div class="pts">${r.pts}<small>pts</small></div></div>`).join('');
+  // which stat broke each tie: compare every family with the tied family right above and below it
+  const dec=rows.map(()=>({st:false,at:false}));
+  for(let i=0;i<rows.length-1;i++){const a=rows[i],b=rows[i+1];if(a.pts!==b.pts||a.pts===0)continue;const k=a.steals!==b.steals?'st':'at';dec[i][k]=dec[i+1][k]=true}
+  const tied=r=>rows.some(o=>o!==r&&o.pts===r.pts&&r.pts>0);
+  $('#board').innerHTML=rows.map((r,i)=>`<div class="row${i===0&&r.pts>0?' first':''}" data-team="${esc(r.t.id)}" role="button" tabindex="0" aria-label="Points over time for ${esc(r.t.name)}"><div class="rank">${i+1}</div><div><div class="tn">${avatar(r.t.avatar,36)}${esc(r.t.name)}</div><div class="stats">${dec[i].st?`<span class="tb">${r.steals} steals</span>`:`${r.steals} steals`} · ${r.daily} yard pics · ${r.catches} catches · caught ${r.caught}× · held ${hrs(r.hold)}</div></div><div class="pts">${r.pts}<small>pts</small>${tied(r)?'<span class="tietag">tie</span>':''}${r.reached?`<div class="ptat${dec[i].at?' tb':''}">${ptAt(r.reached)}</div>`:''}</div></div>`).join('')+(rows.some((r,i)=>dec[i].st||dec[i].at)?'<p class="tbkey"><span class="tb">Highlighted</span> = what breaks the tie: most steals first, then who reached that score first.</p>':'');
 }
+function ptAt(ms){const d=new Date(ms),o={timeZone:'America/Chicago'};return d.toLocaleDateString('en-US',{...o,month:'short',day:'numeric'})+'<br>'+d.toLocaleTimeString('en-US',{...o,hour:'numeric',minute:'2-digit'})}
 function label(l){
   if(l.type==='note')return ['Commissioner\'s note','','zero'];
   if(l.type==='steal'){const p=l.points!=null?+l.points:PTS.steal;return [`${esc(tName(l.team_id))} stole the penguin`,`${p>=0?'+':''}${p}`,p>0?'plus':p<0?'minus':'zero']}
@@ -1249,7 +1256,7 @@ const ORN_SHAPE={round:['M37 22a28 28 0 1 1 -0.01 0Z',49],tear:['M37 20C52 34 64
  bell:['M37 20c13 0 19 10 20 22l2 22c1 6 5 8 7 10H8c2-2 6-4 7-10l2-22C18 30 24 20 37 20Z',47],
  star:['M37 18l8.6 17.8 19.4 2.6-14.2 13.4 3.6 19.2L37 61.6 19.6 71l3.6-19.2L9 38.4l19.4-2.6Z',48],
  diamond:['M37 18L63 50 37 82 11 50Z',50],coal:['M20 34c6-10 26-12 36-4 9 7 11 22 6 33-6 12-28 16-40 8-11-7-10-26-2-37Z',51]};
-let boardView='board';const APP_VER='v4.10';
+let boardView='board';const APP_VER='v4.11';
 const ornHr=t=>+new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}).format(new Date(t))%24;
 const ornGap=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?` ${m%60} min`:''}`};
 /* On a Roll: Central calendar days; Dec 25 (freeze) doesn't break a streak. */
