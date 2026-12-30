@@ -438,6 +438,14 @@ label.f{display:grid;gap:6px;font-weight:700}
 .fp-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f0ece2}.fp-row:first-child{border-top:0}.fp-row b{flex:1;font:700 15.5px Fredoka,sans-serif}.fp-row.me b{color:#c7243a}
 .fp-rk{width:20px;font:700 16px Fredoka;color:#8a919c;text-align:center}.fp-pts{font:700 19px Fredoka;color:#e0303f}
 .fp-win{max-width:440px;margin:14px auto 0;background:#fff;border-radius:14px;padding:12px 14px;text-align:left;font:700 15px Nunito}
+@keyframes fnShadow{0%,55%,100%{box-shadow:0 10px 18px -8px rgba(255,201,60,0)}12%{box-shadow:0 14px 24px -6px rgba(255,201,60,.75)}36%{box-shadow:0 12px 20px -7px rgba(255,201,60,.45)}}
+@keyframes fnShadowT{0%,55%,100%{text-shadow:0 10px 18px rgba(255,255,255,0)}12%{text-shadow:0 12px 26px rgba(255,236,170,.9)}36%{text-shadow:0 11px 22px rgba(255,236,170,.55)}}
+.fnC.beat .fn-d div{animation:fnShadow var(--beat,1s) ease-out infinite}
+.fnC.beat .fn-big{animation:fnShadowT var(--beat,1s) ease-out infinite}
+@media (prefers-reduced-motion:reduce){.fnC.beat .fn-d div,.fnC.beat .fn-big{animation:none}}
+@keyframes fnDot{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.fn-dots i{font-style:normal;animation:fnDot 1.2s infinite}.fn-dots i:nth-child(2){animation-delay:.2s}.fn-dots i:nth-child(3){animation-delay:.4s}
+@media (prefers-reduced-motion:reduce){.fn-dots i{animation:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -657,7 +665,7 @@ label.f{display:grid;gap:6px;font-weight:700}
     <label class="sw"><input type="checkbox" id="nfQuiet" checked><span class="knob" aria-hidden="true"></span><span class="swt"><b>Quiet at night</b><small>Nothing from 10pm to 7am. It'll be waiting in the feed.</small></span></label>
   </div>
   <div class="updrow"><button type="button" class="btn small ghost" id="updBtn">Check for updates</button></div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v4.18 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v4.19 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -1293,7 +1301,7 @@ const ORN_SHAPE={round:['M37 22a28 28 0 1 1 -0.01 0Z',49],tear:['M37 20C52 34 64
  bell:['M37 20c13 0 19 10 20 22l2 22c1 6 5 8 7 10H8c2-2 6-4 7-10l2-22C18 30 24 20 37 20Z',47],
  star:['M37 18l8.6 17.8 19.4 2.6-14.2 13.4 3.6 19.2L37 61.6 19.6 71l3.6-19.2L9 38.4l19.4-2.6Z',48],
  diamond:['M37 18L63 50 37 82 11 50Z',50],coal:['M20 34c6-10 26-12 36-4 9 7 11 22 6 33-6 12-28 16-40 8-11-7-10-26-2-37Z',51]};
-let boardView='board';const APP_VER='v4.18';
+let boardView='board';const APP_VER='v4.19';
 const ornHr=t=>+new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}).format(new Date(t))%24;
 const ornGap=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?` ${m%60} min`:''}`};
 /* On a Roll: Central calendar days; Dec 25 (freeze) doesn't break a streak. */
@@ -2077,7 +2085,7 @@ function cnPhotoReset(){$('#cnPhoto').value='';$('#cnPhotoTx').textContent='📷
 $('#cnPhoto').addEventListener('change',()=>{const f=$('#cnPhoto').files[0];$('#cnPhotoTx').textContent=f?'📷 Photo added · tap to change':'📷 Add a photo (optional)';$('#cnPhoto').closest('.cnpic').classList.toggle('has',!!f)});
 
 /* v4.14: the final 12 hours countdown, and the final podium at noon Dec 31 */
-const FINAL_START=GAME_END-12*3600000;
+const FINAL_START=GAME_END-24*3600000;
 function finRows(){const c=compute(),s=c.s;return {c,rows:teams.map(t=>({t,...s[t.id]})).sort(rankCmp)}}
 // one plain sentence per tie near the top, saying which stat broke it
 function tieLines(rows,upto){const out=[];for(let i=0;i<Math.min(upto,rows.length)-1;i++){const a=rows[i],b=rows[i+1];if(a.pts!==b.pts||a.pts<=0)continue;
@@ -2086,19 +2094,24 @@ function tieLines(rows,upto){const out=[];for(let i=0;i<Math.min(upto,rows.lengt
    :`${A} and ${B} are tied at ${a.pts} points with ${a.steals} steals each. ${A} has held ${a.pts} or higher longer, since ${esc(when(a.reached))}.`)}
   return out}
 const fnPill=(r,i,mine)=>`<div class="fn-pill${mine?' me':''}">${avatar(r.t.avatar,30)}<b>${i+1}. ${esc(r.t.name.replace(/^The /,''))}</b><span>${r.pts}</span></div>`;
-{const el=$('#fin'),p2=v=>String(v).padStart(2,'0');let shown='',data=null,dataAt=0;
+{const el=$('#fin'),p2=v=>String(v).padStart(2,'0');let shown='',data=null,dataAt=0,tally=null,tallyDone=false;
+ const TALLY_MS=10000; // after noon, wait this long and pull fresh posts so last-second steals make the podium
+ function startTally(){if(tally)return;tally=(async()=>{try{await new Promise(r=>setTimeout(r,TALLY_MS));for(let k=0;k<40&&syncing;k++)await new Promise(r=>setTimeout(r,250));await refresh(true)}catch(e){}finally{tallyDone=true;data=null}})()}
  function tick(){const n=now();
   if(!game||n<FINAL_START||!teams.length||!logs.length){if(shown&&(!game||n<FINAL_START)){el.innerHTML='';shown=''}return}
   if(!data||n-dataAt>15000||data.rows.length!==teams.length){try{data=finRows()}catch(e){data=null}dataAt=n}
   if(!data)return;
   const over=n>=GAME_END,s=Math.max(0,Math.ceil((GAME_END-n)/1000)),last=!over&&s<=60,rows=data.rows,mine=myTeam();
+  const tallying=over&&!podiumSeen()&&n<GAME_END+60000&&!tallyDone;if(tallying)startTally();
   const top=rows.slice(0,3).map((r,i)=>fnPill(r,i,r.t.id===mine)).join('');
   const hold=data.c.holder?`The penguin is with <b>${esc(tName(data.c.holder))}</b>.`:'';
   const ties=tieLines(rows,3).map(x=>`<p class="fn-tie">${x}</p>`).join('');
-  const key=(over?'o':last?'m':'c')+top+hold+ties;
+  const hr=!over&&s<=3600,beat=hr?(1.0-0.5*(1-s/3600)).toFixed(2):''; // last hour: a heartbeat under the clock, about 60 a minute an hour out, about 120 at the end
+  const key=(tallying?'t':over?'o':last?'m':'c')+(hr?'b'+Math.floor(s/300):'')+top+hold+ties;
   if(shown!==key){shown=key;
-   if(over)el.innerHTML=`<button type="button" class="fnC fn-done" data-podium><span class="fn-h">🏁 The Heist is over</span><span class="fn-sub">See the final podium</span></button>`;
-   else el.innerHTML=`<div class="fnC${last?' min':''}" role="timer"><div class="fn-h">${last?'Final minute!':'<span aria-hidden="true">⏳</span> The final 12 hours'}</div>
+   if(tallying)el.innerHTML=`<div class="fnC min fn-tally" role="status"><div class="fn-h">Time!</div><div class="fn-big">0</div><p>Tallying the final scores<span class="fn-dots"><i>.</i><i>.</i><i>.</i></span></p><p class="fn-tie">Anything logged before noon still counts. The final podium opens in a few seconds.</p></div>`;
+   else if(over)el.innerHTML=`<button type="button" class="fnC fn-done" data-podium><span class="fn-h">🏁 The Heist is over</span><span class="fn-sub">See the final podium</span></button>`;
+   else el.innerHTML=`<div class="fnC${last?' min':''}${hr?' beat':''}" role="timer"${hr?` style="--beat:${beat}s"`:''}><div class="fn-h">${last?'Final minute!':'<span aria-hidden="true">⏳</span> The final 24 hours'}</div>
     ${last?`<div class="fn-big" data-fn="s">${s}</div>`:`<div class="fn-d">${['hours','min','sec'].map(l=>`<div><b data-fn="${l}">00</b><small>${l}</small></div>`).join('')}</div><div class="fn-bar"><i data-fn="bar"></i></div>`}
     <div class="fn-top">${top}</div>
     <p>${hold} ${last?'Steals still count until <b>12:00 PM</b> sharp.':'The game ends at <b>12:00 PM Dec 31</b>.'}</p>${ties}</div>`}
@@ -2106,7 +2119,7 @@ const fnPill=(r,i,mine)=>`<div class="fn-pill${mine?' me':''}">${avatar(r.t.avat
    if(last){const b=q('[data-fn="s"]');if(b)b.textContent=s}
    else{const v=[Math.floor(s/3600),Math.floor(s%3600/60),s%60];['hours','min','sec'].forEach((l,i)=>{const b=q(`[data-fn="${l}"]`);if(b)b.textContent=p2(v[i])});
     const bar=q('[data-fn="bar"]');if(bar)bar.style.width=(100*Math.min(1,(n-FINAL_START)/(GAME_END-FINAL_START))).toFixed(2)+'%'}}
-  else if(!podiumSeen()){openPodium()}}
+  else if(!tallying&&!podiumSeen()){openPodium()}}
  tick();setInterval(tick,1000);
  el.addEventListener('click',e=>{if(e.target.closest('[data-podium]'))openPodium()})}
 function podiumSeen(){try{return localStorage.getItem('ph-podium')==='1'}catch(e){return true}}
