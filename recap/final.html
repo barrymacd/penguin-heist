@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Great Penguin Heist: Final Report</title>
+<!-- The Great Penguin Heist (c) 2026 Barry MacDonald. All rights reserved. -->
+<style>
+@font-face{font-family:Fredoka;font-weight:600;src:url(fredoka-latin-600-normal.woff2)}
+@font-face{font-family:Fredoka;font-weight:700;src:url(fredoka-latin-700-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:600;src:url(nunito-latin-600-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:700;src:url(nunito-latin-700-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:800;src:url(nunito-latin-800-normal.woff2)}
+:root{--red:#d7263d;--ink:#1d2733;--soft:#5b6576;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0f1a33;font-family:Nunito,sans-serif;color:var(--ink);overflow:hidden}
+.story{position:fixed;inset:0;max-width:430px;margin:0 auto;overflow:hidden;border-radius:0}
+.bars{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:4px;z-index:20}
+.bars i{flex:1;height:3px;border-radius:3px;background:rgba(29,39,51,.18);overflow:hidden}
+.bars i b{display:block;height:100%;width:0;background:var(--red)}
+.x{cursor:pointer;position:absolute;top:24px;right:14px;z-index:21;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.8);display:grid;place-items:center;font-weight:800;color:var(--soft);font-size:18px}
+.brand{position:absolute;top:26px;left:16px;z-index:21;font:700 13px Fredoka,sans-serif;color:var(--red);letter-spacing:.02em}
+.slide{position:absolute;inset:0;padding:70px 22px 30px;display:flex;flex-direction:column;opacity:0;transition:opacity .5s;pointer-events:none}
+.slide.on{opacity:1;pointer-events:auto}.s9.on{z-index:15}
+h1,h2{font-family:Fredoka,sans-serif;margin:0;line-height:1.05}
+h1{font-size:44px;color:var(--red)}
+h2{font-size:32px;color:var(--red)}
+.kick{font:700 13px Nunito;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-bottom:6px}
+.sub{font-size:18px;color:var(--soft);margin-top:10px;line-height:1.35}
+/* entrance helpers */
+.on .up{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
+.on .pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.d1{animation-delay:.15s!important}.d2{animation-delay:.35s!important}.d3{animation-delay:.55s!important}.d4{animation-delay:.75s!important}.d5{animation-delay:.95s!important}.d6{animation-delay:1.15s!important}.d7{animation-delay:1.35s!important}.d8{animation-delay:1.55s!important}.d9{animation-delay:1.8s!important}.d10{animation-delay:2.1s!important}
+/* snow */
+.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.9;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(900px) translateX(30px)}}
+/* 1 cover */
+.s1{background:linear-gradient(180deg,#e9f4ff 0%,#fff 60%,#fdeef0 100%);justify-content:center;text-align:center}
+.hero{border-radius:26px;overflow:hidden;box-shadow:0 18px 40px rgba(29,39,51,.18);margin:18px auto 22px;width:100%}
+.hero img{display:block;width:100%}
+.on .hero{animation:heroin 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes heroin{from{opacity:0;transform:scale(.85) rotate(-3deg)}to{opacity:1;transform:none}}
+.pill{display:inline-block;background:#fff;border:2px solid #f3c9cf;color:var(--red);font:700 15px Nunito;border-radius:99px;padding:7px 16px;margin-top:16px}
+.halfbar{height:14px;border-radius:99px;background:#f1e6e8;margin:14px 10px 0;overflow:hidden}
+.halfbar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#f28c28,var(--red));border-radius:99px}
+.on .halfbar b{animation:half 2.2s 1s cubic-bezier(.3,.7,.2,1) forwards}
+@keyframes half{to{width:51%}}
+.halflbl{display:flex;justify-content:space-between;font:700 12px Nunito;color:var(--soft);margin:6px 10px 0}
+/* 2 numbers */
+.s2{background:linear-gradient(180deg,#fff6e6,#fff 70%)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.stat{background:#fff;border-radius:20px;padding:16px 14px;box-shadow:0 6px 18px rgba(29,39,51,.08)}
+.stat .n{font:700 46px Fredoka;color:var(--red);line-height:1}
+.stat .l{font:700 15px Nunito;color:var(--soft);margin-top:4px}
+.stat.wide{grid-column:1/-1;display:flex;align-items:center;gap:14px}
+.stat .em{font-size:30px}
+/* 3 everyone held it */
+.s3{background:radial-gradient(circle at 50% 55%,#fff 0%,#e7f2ff 70%);text-align:center}
+.ring{position:relative;width:330px;height:330px;margin:20px auto 0}
+.ring .ctr{position:absolute;left:90px;top:90px;width:150px;border-radius:50%;overflow:hidden;box-shadow:0 10px 26px rgba(29,39,51,.2)}
+.ring .ctr img{display:block;width:100%;height:150px;object-fit:cover;object-position:50% 70%}
+.ring .av{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;text-align:center}
+.ring .av svg{width:66px;height:66px;border-radius:50%;box-shadow:0 4px 12px rgba(29,39,51,.15);border:3px solid #fff;background:#fff}
+.ring .av span{display:block;font:800 10.5px Nunito;color:var(--soft);margin-top:2px;white-space:nowrap;transform:translateX(-12%);width:124%}
+.on .ring .av{animation:pop .55s cubic-bezier(.3,1.6,.5,1) both}
+.trail{position:absolute;inset:0}
+.trail ellipse{fill:none;stroke:var(--red);stroke-width:2.5;stroke-dasharray:6 7;opacity:.5}
+.on .trail ellipse{animation:dash 8s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-260}}
+.big3{font:700 54px Fredoka;color:var(--red);line-height:1;margin-top:8px}
+/* 4 photo wall */
+.s4{background:linear-gradient(180deg,#fdeef0,#fff 55%,#eaf5ff)}
+.wall{position:relative;flex:1;margin-top:10px}
+.pol{position:absolute;width:168px;background:#fff;padding:8px 8px 10px;border-radius:6px;box-shadow:0 10px 24px rgba(29,39,51,.22)}
+.pol img{display:block;width:100%;height:150px;object-fit:cover;border-radius:3px;background:#eef3f8}
+.pol p{margin:7px 2px 0;font:700 12.5px Nunito;line-height:1.25;color:var(--ink)}
+.pol p small{display:block;color:var(--soft);font-weight:700;font-size:11px;margin-top:2px}
+.on .pol{animation:drop .8s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes drop{from{opacity:0;transform:translateY(-60px) rotate(var(--r0)) scale(1.15)}to{opacity:1;transform:rotate(var(--r))}}
+.pol{transform:rotate(var(--r))}
+/* 5/6 shoutouts */
+.s5,.s6{background:linear-gradient(180deg,#eef9f2,#fff 60%)}
+.s6{background:linear-gradient(180deg,#f2efff,#fff 60%)}
+.cards{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.so{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:11px 12px;box-shadow:0 6px 16px rgba(29,39,51,.08);border-left:6px solid var(--c)}
+.so .pic{flex:0 0 70px;height:70px;border-radius:14px;overflow:hidden;background:#eee}
+.so .pic img,.so .pic svg{width:100%;height:100%;object-fit:cover;display:block}
+.so .t{font:700 17px Fredoka;color:var(--c);line-height:1.1}
+.so .f{font:800 12px Nunito;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+.so .b{font:600 14px Nunito;line-height:1.3;margin-top:3px}
+/* 7 standings */
+.s7{background:linear-gradient(180deg,#fff,#fff6e6)}
+.rows{margin-top:16px;display:flex;flex-direction:column;gap:9px}
+.row{display:grid;grid-template-columns:34px 1fr 42px;gap:9px;align-items:center}
+.row svg{width:34px;height:34px;border-radius:50%}
+.row .nm{font:800 13.5px Nunito;margin-bottom:3px}
+.row .bar{height:12px;border-radius:99px;background:#f0eef0;overflow:hidden}
+.row .bar b{display:block;height:100%;width:0;border-radius:99px;background:var(--c);transition:width 1.4s cubic-bezier(.3,.7,.2,1)}
+.row .pt{font:700 20px Fredoka;text-align:right;color:var(--c)}
+.note7{margin-top:16px;background:#fff;border-radius:16px;padding:12px 14px;font:700 15px Nunito;line-height:1.35;box-shadow:0 6px 16px rgba(29,39,51,.08)}
+.note7 b{color:var(--red)}
+/* 8 second half */
+.s8{background:linear-gradient(180deg,#24345f,#3c5590);color:#fff}
+.s8 h2{color:#fff}.s8 .kick{color:#c9d6f2}
+.s8 .hero{margin:14px 0 16px}
+.tl{display:flex;flex-direction:column;gap:10px}
+.ev{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:11px 13px}
+.ev .dt{flex:0 0 62px;text-align:center;font:700 13px Nunito;color:#ffd25c;line-height:1.15}
+.ev .dt b{display:block;font:700 22px Fredoka;color:#fff}
+.ev .w{font:700 15px Nunito;line-height:1.3}
+.ev .w small{display:block;font-weight:600;color:#c9d6f2;font-size:13px}
+/* ornaments */
+.otree{position:relative;width:200px;height:196px;margin:6px auto 4px}
+.otree svg{width:100%;height:100%;overflow:visible}
+.otree .ob{transform-box:fill-box;transform-origin:center;opacity:0}
+.on .otree .ob{animation:obpop .5s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes obpop{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
+.on .otree .ostar{animation:twinkle 1.6s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.65}}
+.ochips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 8px}
+.och{display:flex;gap:7px;align-items:center;background:rgba(255,255,255,.12);border-radius:10px;padding:5px 8px;font:800 12px/1.15 Nunito;color:#fff}
+.och i{flex:0 0 12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.och small{display:block;font-weight:700;font-size:10.5px;color:#c9d6f2}
+.ogag{margin-top:8px;text-align:center;font:700 12.5px Nunito;color:#c9d6f2}
+/* winner celebration */
+.champ{position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle at 50% 45%,rgba(255,250,236,.97),rgba(255,240,210,.96));opacity:0;pointer-events:none}
+.on .champ{animation:champin .6s ease 4.6s both}
+@keyframes champin{from{opacity:0}to{opacity:1}}
+.champ .cav{width:132px;height:132px;position:relative}
+.champ .cav svg{width:132px;height:132px;border-radius:50%;border:5px solid #f2b300;box-shadow:0 0 0 8px rgba(242,179,0,.22),0 14px 30px rgba(29,39,51,.2);background:#fff}
+.champ .crown{position:absolute;left:50%;top:-46px;font-size:54px;transform:translateX(-50%)}
+.on .champ .cav{animation:champpop .8s cubic-bezier(.3,1.7,.5,1) 4.9s both}
+.on .champ .crown{animation:crownin .7s cubic-bezier(.3,1.6,.5,1) 5.4s both}
+@keyframes champpop{from{transform:scale(.2)}to{transform:scale(1)}}
+@keyframes crownin{from{transform:translate(-50%,-60px) rotate(-25deg);opacity:0}to{transform:translateX(-50%);opacity:1}}
+.champ .ck{margin-top:22px;font:800 14px Nunito;letter-spacing:.14em;text-transform:uppercase;color:#b07d00}
+.champ h2{margin:6px 0 0;font:700 40px/1.05 Fredoka;color:var(--red)}
+.champ .cs{margin-top:10px;font:700 16px Nunito;color:var(--soft)}
+.champ .ct{margin-top:14px;display:inline-block;background:#fff;border-radius:99px;padding:8px 16px;font:800 14px Nunito;color:var(--ink);box-shadow:0 6px 14px rgba(29,39,51,.1)}
+.on .champ .ck,.on .champ h2,.on .champ .cs,.on .champ .ct{animation:up .6s ease both}
+.on .champ .ck{animation-delay:5.5s}.on .champ h2{animation-delay:5.7s}.on .champ .cs{animation-delay:5.9s}.on .champ .ct{animation-delay:6.2s}
+.cf{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;opacity:0}
+.on .cf{animation:cfall linear both}
+@keyframes cfall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(110vh) rotate(720deg)}}
+/* 9 outro */
+.s9{background:linear-gradient(180deg,#e9f4ff,#fff 60%,#fdeef0);justify-content:center;text-align:center}
+.btn{display:inline-block;margin-top:22px;background:var(--red);color:#fff;font:700 17px Fredoka;border-radius:99px;padding:13px 26px;box-shadow:0 8px 18px rgba(215,38,61,.3)}
+.again{margin-top:14px;font:700 14px Nunito;color:var(--soft)}
+.wave{width:190px;margin:0 auto;border-radius:50%;overflow:hidden;box-shadow:0 12px 30px rgba(29,39,51,.18)}
+.wave img{display:block;width:100%;height:190px;object-fit:cover;object-position:50% 72%}
+.on .wave{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.snd{position:absolute;top:26px;right:54px;z-index:22;border:0;border-radius:99px;background:rgba(255,255,255,.88);color:#5b6576;font:800 12px Nunito,sans-serif;padding:7px 11px;box-shadow:0 2px 8px rgba(29,39,51,.12)}
+.snd.on{color:#d7263d}
+.brand{max-width:52%}
+.tapzones{position:absolute;inset:64px 0 0;display:flex;z-index:10}.tapzones div{flex:1}
+body.paused *,body.paused *::before,body.paused *::after{animation-play-state:paused!important}
+.tapzones,.tapzones div{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+
+.s4b{background:linear-gradient(180deg,#eaf5ff,#fff 55%,#fdeef0)}
+.ring .av span{white-space:normal;line-height:1.1}
+.ring .av em{display:none}
+.ring{height:350px}.ring .ctr{top:97px}
+.ring .av{width:56px;height:56px;margin:-28px 0 0 -28px}.ring .av svg{width:56px;height:56px}
+.ring .av .rb{position:absolute;top:-6px;right:-10px;min-width:26px;height:26px;padding:0 6px;border-radius:99px;background:var(--red);color:#fff;font:700 15px/26px Fredoka;font-style:normal;box-shadow:0 2px 6px rgba(215,38,61,.35);border:2px solid #fff}
+.ring .av span{font-size:10px;line-height:1.05}
+.s10{background:linear-gradient(180deg,#24345f,#3c5590);color:#fff}
+.s10 h2{color:#fff}.s10 .kick{color:#c9d6f2}
+.ff{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.ffr{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px}
+.ffr .m{font-size:28px}.ffr .nm{flex:1;font:700 17px Fredoka;line-height:1.15}.ffr .nm small{display:block;font:700 12.5px Nunito;color:#c9d6f2}
+.ffr .sc{font:700 24px Fredoka;color:#ffd25c}
+.prev{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:21;background:#fff4cc;color:#8a6a00;font:800 11px Nunito;letter-spacing:.08em;text-transform:uppercase;border-radius:99px;padding:3px 10px}
+.on .halfbar.full b{animation:full 2.2s 1s cubic-bezier(.3,.7,.2,1) forwards}
+@keyframes full{to{width:100%}}
+</style></head><body>
+<div class="story" id="story">
+  <div class="bars" id="bars"></div>
+  <div class="brand">THE GREAT PENGUIN HEIST</div>
+  <div class="x" id="xBtn">✕</div>
+  <button class="snd" id="sndBtn" type="button">🔇 Tap for sound</button>
+
+  <section class="slide s1" data-ms="5600">
+    <div class="snow" id="snow1"></div>
+    <div class="kick up">The final report</div>
+    <h1 class="up d1">What a<br>Heist.</h1>
+    <div class="hero"><img src="ban_heist.jpg" alt=""></div>
+    <div class="halfbar full"><b></b></div>
+    <div class="halflbl"><span>Nov 30</span><span>Dec 31, noon</span></div>
+    <div><span class="pill up d4">32 days · 8 families · 1 very tired penguin</span></div>
+  </section>
+
+  <section class="slide s2" data-ms="7800">
+    <div class="kick up">By the numbers</div>
+    <h2 class="up d1">You all went for it.</h2>
+    <div class="grid">
+      <div class="stat pop d2"><div class="n" data-count="60">0</div><div class="l">steals 🐧</div></div>
+      <div class="stat pop d3"><div class="n" data-count="37">0</div><div class="l">raiders caught 🚨</div></div>
+      <div class="stat pop d4"><div class="n" data-count="132">0</div><div class="l">photos 📸</div></div>
+      <div class="stat pop d5"><div class="n" data-count="177">0</div><div class="l">comments 💬</div></div>
+      <div class="stat wide pop d6"><div class="em">🌙</div><div><div class="n" data-count="23">0</div><div class="l">steals between midnight and 5 AM. Sleep was optional.</div></div></div>
+      <div class="stat wide pop d7"><div class="em">😂</div><div><div class="n" data-count="412">0</div><div class="l">reactions from 21 players in 8 families</div></div></div>
+    </div>
+  </section>
+
+  <section class="slide s3" data-ms="7200">
+    <div class="kick up">Nobody sat this one out</div>
+    <h2 class="up d1">Everybody played hard.</h2>
+    <div class="ring" id="ring"><svg class="trail" viewBox="0 0 330 350"><ellipse cx="165" cy="172" rx="136" ry="142"/></svg><div class="ctr pop d1"><img src="ban_day.jpg" alt=""></div></div>
+    <div class="big3 up d9"><span data-count="97">0</span> raids</div>
+    <div class="sub up d10">Caught or not, every family kept coming back for more.</div>
+  </section>
+
+  <section class="slide s4" data-ms="9000">
+    <div class="kick up">The photo album</div>
+    <h2 class="up d1">Best moments, part 1</h2>
+    <div class="wall"><div class="pol d1" style="--r:-6deg;--r0:-20deg;left:0;top:0"><img data-photo="8f6e4575-353e-4d2f-a371-7977752010a9" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><p>“We had to swim to get this penguin!”<small>Icebergulars · Dec 27</small></p></div><div class="pol d3" style="--r:5deg;--r0:18deg;right:0;top:14px"><img data-photo="2b254ac2-08fa-48c6-a460-7aae5d98173d" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><p>Very scared of a motion sensor light<small>Plunder the Mistletoe · Dec 28</small></p></div><div class="pol d5" style="--r:4deg;--r0:-14deg;left:6px;top:250px"><img data-photo="5ead1099-daa9-4239-a12c-90881bfcb360" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><p>Brought the house church kids to pray for them<small>Sneaky Six · Dec 27</small></p></div><div class="pol d7" style="--r:-4deg;--r0:16deg;right:4px;top:266px"><img data-photo="c4fe516f-169f-4ca2-9475-b9a510c3b0d2" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><p>“Love getting to see our friends at 4am”<small>North Pooles · Dec 29</small></p></div></div>
+  </section>
+
+  <section class="slide s4 s4b" data-ms="9000">
+    <div class="kick up">The photo album</div>
+    <h2 class="up d1">Best moments, part 2</h2>
+    <div class="wall"><div class="pol d1" style="--r:-6deg;--r0:-20deg;left:0;top:0"><img data-photo="a5306de7-85da-495e-a529-fceac44bcb06" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><p>“Belle’s first bust!!! MWAHAHAHA”<small>Wet Bandits · Dec 19</small></p></div><div class="pol d3" style="--r:5deg;--r0:18deg;right:0;top:14px"><img data-photo="79ebf31a-5abd-40e7-8ade-1516f493952f" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><p>“Thank you Campbell, you let us get out of debt”<small>Christmas Outlaws · Dec 17</small></p></div><div class="pol d5" style="--r:4deg;--r0:-14deg;left:6px;top:250px"><img data-photo="fdabe573-8137-4101-a125-fd0a1821cef9" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><p>“Round two is the first Christmas miracle of the year”<small>Naughty Listers · Dec 24</small></p></div><div class="pol d7" style="--r:-4deg;--r0:16deg;right:4px;top:266px"><img data-photo="715fbc41-c02e-4775-a000-15ac689c116f" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><p>Hunter’s first raid!<small>MacThieves · Dec 18</small></p></div></div>
+  </section>
+
+  <section class="slide s5" data-ms="9500">
+    <div class="kick up">Shout-outs</div>
+    <h2 class="up d1">Heist legends, part 1</h2>
+    <div class="cards" id="so1"></div>
+  </section>
+
+  <section class="slide s6" data-ms="9500">
+    <div class="kick up">Shout-outs</div>
+    <h2 class="up d1">Heist legends, part 2</h2>
+    <div class="cards" id="so2"></div>
+  </section>
+
+  <section class="slide s8" data-ms="10000">
+    <div class="snow" id="snow8"></div>
+    <div class="kick up">The ornaments</div>
+    <h2 class="up d1">Trimming the tree</h2>
+    <div class="otree" id="otree"></div>
+    <div class="ochips" id="ochips"></div>
+    <div class="ogag up d10" id="ogag"></div>
+  </section>
+
+  <section class="slide s10" data-ms="6500">
+    <div class="snow" id="snow10"></div>
+    <div class="kick up">Over Christmas</div>
+    <h2 class="up d1">Freeze Frenzy champs</h2>
+    <div class="sub up d2" style="color:#dbe4f5">20 games of sneaking penguins past the homeowner while the real one stayed frozen.</div>
+    <div class="ff">
+      <div class="ffr up d3"><div class="m">🥇</div><div class="nm">Barry<small>MacThieves · 40 penguins</small></div><div class="sc">10,569</div></div>
+      <div class="ffr up d4"><div class="m">🥈</div><div class="nm">Johnny<small>North Pooles · 35 penguins</small></div><div class="sc">9,094</div></div>
+      <div class="ffr up d5"><div class="m">🥉</div><div class="nm">Jayne<small>North Pooles · 29 penguins</small></div><div class="sc">7,448</div></div>
+    </div>
+  </section>
+
+  <section class="slide s7" data-ms="13500">
+    <div class="kick up">Final standings</div>
+    <h2 class="up d1">And the winner is…</h2>
+    <div class="rows" id="rows"></div>
+    <div class="note7 up d9" id="note7"></div>
+    <div class="champ" id="champ"></div>
+  </section>
+
+  <section class="slide s9" data-ms="7000">
+    <div class="wave pop"><img src="ban_day.jpg" alt=""></div>
+    <h1 class="up d2" style="margin-top:22px">Thank you<br>for playing!</h1>
+    <div class="sub up d3">From 4 AM pajama raids to midnight getaways, every family brought it.</div>
+    <div><span class="btn up d4" id="backBtn">Back to the heist</span></div>
+    <div class="again up d5">Watch this again anytime from Home.</div>
+  </section>
+  <div class="tapzones"><div id="tapL"></div><div id="tapR"></div></div>
+</div>
+<script src="av.js"></script>
+<script>
+const SERIES=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
+const F=[ // name, avatar, color index, points (final, Dec 31)
+ ['The North Pooles','santa',4,24],['Plunder the Mistletoe','tree',5,21],['The Sneaky Six','penguin',1,20],['The MacThieves','star',0,20],
+ ['The Naughty Listers','reindeer',2,18],['The Icebergulars','present',7,14],['The Wet Bandits','snowman',3,13],['The Christmas Outlaws','gingerbread',6,5]];
+const RAIDS={'The North Pooles':10,'The Sneaky Six':15,'The MacThieves':11,'Plunder the Mistletoe':13,'The Naughty Listers':18,'The Icebergulars':6,'The Wet Bandits':16,'The Christmas Outlaws':8};
+const av=k=>{const a=AV[k]||AV.penguin;return `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="${a[1]}"/>${a[2]}</svg>`};
+const fam=n=>F.find(f=>f[0]===n);
+// ring
+const ring=document.getElementById('ring');
+F.forEach((f,i)=>{const a=-Math.PI/2+i*2*Math.PI/8,x=165+136*Math.cos(a),y=172+142*Math.sin(a);
+  ring.insertAdjacentHTML('beforeend',`<div class="av d${i+2}" style="left:${x}px;top:${y}px">${av(f[1])}<i class="rb">${RAIDS[f[0]]}</i><span>${f[0].replace(/^The /,'')}</span></div>`)});
+// shout-outs
+const SO=[
+ ['The North Pooles','Cindy Lou Who','11 catches, the most in the game, and only caught twice themselves. Nobody got past this yard easily.','c4fe516f-169f-4ca2-9475-b9a510c3b0d2'],
+ ['The Sneaky Six','Town Criers','55 comments, the most of any family, and steals on the first 3 days straight.','5ead1099-daa9-4239-a12c-90881bfcb360'],
+ ['Plunder the Mistletoe','The Comeback Kids','Up 23 points from −2, and held the penguin 139 hours, the most of anyone.','2b254ac2-08fa-48c6-a460-7aae5d98173d'],
+ ['The Naughty Listers','Relentless','18 raids, the most in the game. First heist, Heist #50 and the Christmas Keepers.','fdabe573-8137-4101-a125-fd0a1821cef9'],
+ ['The Icebergulars','Smooth Operators','5 steals in 6 raids. Caught only once all game.','8f6e4575-353e-4d2f-a371-7977752010a9'],
+ ['The Wet Bandits','The Grand Tour','Stole from 6 different families, the most of anyone. 16 raids and never slowed down.','a5306de7-85da-495e-a529-fceac44bcb06'],
+ ['The Christmas Outlaws','Never Out of It','Climbed out of the red and held the penguin 76 hours.','79ebf31a-5abd-40e7-8ade-1516f493952f'],
+ ['The MacThieves','Midnight Marauders','6 steals between midnight and 6 AM, and one just 30 minutes after the last.','715fbc41-c02e-4775-a000-15ac689c116f']];
+const card=(s,i)=>{const f=fam(s[0]),c=SERIES[f[2]];return `<div class="so up d${i+2}" style="--c:${c}"><div class="pic">${s[3]?`<img data-thumb="${s[3]}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="background:#eef3f8">`:av(f[1])}</div><div><div class="f">${s[0]}</div><div class="t">${s[1]}</div><div class="b">${s[2]}</div></div></div>`};
+document.getElementById('so1').innerHTML=SO.slice(0,4).map(card).join('');
+document.getElementById('so2').innerHTML=SO.slice(4).map(card).join('');
+// standings
+document.getElementById('rows').innerHTML=F.map((f,i)=>`<div class="row up d${Math.min(10,i+2)}" style="--c:${SERIES[f[2]]}">${av(f[1])}<div><div class="nm">${i+1}. ${f[0]}${i===0?' 👑':''}</div><div class="bar"><b data-w="${Math.max(3,(f[3]+2)/26*100)}"></b></div></div><div class="pt">${f[3]}</div></div>`).join('');
+document.getElementById('note7').innerHTML=`<b>${F[0][0]}</b> win the Great Penguin Heist by 3 points! The Sneaky Six took 3rd over the MacThieves on the steals tiebreaker, 9 to 8.`;
+// ornaments (STAGED: final holders fill in at noon). [ornament, family]
+const ORN=[['Cindy Lou Who','The North Pooles'],['Iron Grip','The North Pooles'],['Broad Daylight','The North Pooles'],['Boxing Day Bandit','The North Pooles'],
+ ['First Heist','The Naughty Listers'],['Relentless','The Naughty Listers'],['Boomerang','The Naughty Listers'],['Christmas Keeper','The Naughty Listers'],
+ ['Marathon','Plunder the Mistletoe'],['Comeback Kid','Plunder the Mistletoe'],['Town Crier','The Sneaky Six'],['On a Roll','The Sneaky Six'],
+ ['Midnight Marauder','The MacThieves'],['Hot Potato','The MacThieves'],['Grand Tour','The Wet Bandits'],['Shutterbug','The Wet Bandits']];
+const GAG=[['Lump of Coal','The Wet Bandits'],['Sitting Duck','The Naughty Listers']];
+{const spots=[[100,52],[82,80],[118,84],[100,104],[66,112],[136,110],[84,130],[116,136],[52,144],[148,140],[70,156],[100,160],[132,162],[40,170],[160,170],[100,182]];
+ const balls=ORN.map((o,i)=>{const c=SERIES[fam(o[1])[2]],[x,y]=spots[i];return `<g class="ob" style="animation-delay:${.6+i*.16}s"><circle cx="${x}" cy="${y}" r="8.5" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="${x-2.6}" cy="${y-2.8}" r="2.2" fill="#fff" opacity=".7"/></g>`}).join('');
+ document.getElementById('otree').innerHTML=`<svg viewBox="0 0 200 196"><path d="M100 26 L150 92 H128 L170 150 H140 L186 190 H14 L60 150 H30 L72 92 H50 Z" fill="#1f8a4c"/><path d="M100 26 L150 92 H128 L170 150 H140 L186 190 H100 Z" fill="#17703d"/><rect x="88" y="188" width="24" height="10" rx="2" fill="#8a5a33"/>${balls}<path class="ostar" d="M100 4 l6 13 14 2 -10 10 2.5 14 -12.5 -7 -12.5 7 2.5 -14 -10 -10 14 -2z" fill="#ffd25c"/></svg>`;
+ document.getElementById('ochips').innerHTML=ORN.map((o,i)=>`<div class="och up" style="--c:${SERIES[fam(o[1])[2]]};animation-delay:${.6+i*.16}s"><i></i><div>${o[0]}<small>${o[1].replace(/^The /,'')}</small></div></div>`).join('');
+ document.getElementById('ogag').textContent=`${ORN.length} ornaments hung. Plus the gag gifts: ${GAG.map(g=>g[0]+' to the '+g[1].replace(/^The /,'')).join(', ')}.`;}
+// winner celebration (STAGED: steals for the winner fill in at noon)
+const WIN_STEALS=8;
+{const w=F[0],tied=F.filter(f=>f[3]===w[3]).length>1;let cf='';const cols=['#d7263d','#f2b300','#257de0','#00b894','#ee7fac','#6a4ce2'];
+ for(let i=0;i<46;i++)cf+=`<i class="cf" style="left:${Math.random()*100}%;background:${cols[i%6]};animation-delay:${(4.8+Math.random()*1.6).toFixed(2)}s;animation-duration:${(2.6+Math.random()*2.2).toFixed(2)}s;transform:rotate(${Math.random()*360|0}deg)"></i>`;
+ document.getElementById('champ').innerHTML=`${cf}<div class="cav">${av(w[1])}<div class="crown">👑</div></div><div class="ck">Champions</div><h2>${w[0]}</h2><div class="cs">win the Great Penguin Heist!</div><div class="ct">${w[3]} points · ${WIN_STEALS} steals</div>`;}
+// snow
+['snow1','snow8','snow10'].forEach(id=>{const s=document.getElementById(id);for(let i=0;i<26;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';const z=3+Math.random()*5;e.style.width=e.style.height=z+'px';e.style.animationDuration=(5+Math.random()*6)+'s';e.style.animationDelay=(-Math.random()*8)+'s';e.style.opacity=.4+Math.random()*.6;s.appendChild(e)}});
+// player
+const slides=[...document.querySelectorAll('.slide')],bars=document.getElementById('bars');
+bars.innerHTML=slides.map(()=>'<i><b></b></i>').join('');
+let cur=-1,timer=null,slideStart=0,remain=0,paused=false,held=false,holdT=null;
+function count(el,ms){const to=+el.dataset.count,t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function go(i){if(i<0)i=0;if(i>=slides.length)return;
+  slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+  [...bars.children].forEach((b,k)=>{const x=b.firstChild;x.style.transition='none';x.style.width=k<i?'100%':'0%'});
+  cur=i;const ms=+slides[i].dataset.ms;
+  try{slideSfx(i)}catch(e){}
+  try{if(i===slides.length-1)landFinale()}catch(e){}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const x=bars.children[i].firstChild;x.style.transition=`width ${ms}ms linear`;x.style.width='100%'}));
+  setTimeout(()=>slides[i].querySelectorAll('[data-count]').forEach(el=>count(el,1600)),500);
+  if(slides[i].classList.contains('s7'))setTimeout(()=>slides[i].querySelectorAll('.bar b').forEach(b=>b.style.width=b.dataset.w+'%'),700);
+  if(paused){paused=false;document.body.classList.remove('paused')}
+  slideStart=performance.now();remain=ms;clearTimeout(timer);timer=setTimeout(()=>go(cur+1),ms)}
+/* hold a finger down to pause, let go to keep playing */
+function pauseRecap(){if(paused||cur<0)return;paused=true;clearTimeout(timer);remain=Math.max(0,remain-(performance.now()-slideStart));
+  const x=bars.children[cur].firstChild,w=x.getBoundingClientRect().width/x.parentNode.getBoundingClientRect().width*100;x.style.transition='none';x.style.width=w+'%';
+  document.body.classList.add('paused');try{sfxTimers.forEach(clearTimeout);sfxTimers=[];if(soundOn)music.pause()}catch(e){}}
+function resumeRecap(){if(!paused)return;paused=false;document.body.classList.remove('paused');slideStart=performance.now();
+  const x=bars.children[cur].firstChild;requestAnimationFrame(()=>{x.style.transition=`width ${remain}ms linear`;x.style.width='100%'});
+  clearTimeout(timer);timer=setTimeout(()=>go(cur+1),remain);try{if(soundOn)music.play().catch(()=>{})}catch(e){}}
+const tz=document.querySelector('.tapzones');
+tz.addEventListener('pointerdown',()=>{held=false;clearTimeout(holdT);holdT=setTimeout(()=>{held=true;pauseRecap()},220)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>tz.addEventListener(ev,()=>{clearTimeout(holdT);if(paused)resumeRecap()}));
+tz.addEventListener('contextmenu',e=>e.preventDefault());
+document.getElementById('tapR').onclick=()=>{if(held){held=false;return}go(cur+1)};document.getElementById('tapL').onclick=()=>{if(held){held=false;return}go(cur-1)};
+
+/* photos come from the game itself, so they stay private */
+const RPC='https://hvmagjyryzhsratcnqfd.supabase.co/rest/v1/rpc/',KEY='sb_publishable_Ly4nnkiwEK_IvMengUtjLg_LTiRMzDf';
+let GAME=null;try{GAME=localStorage.getItem('ph-game')}catch(e){}
+const rpc=(fn,body)=>fetch(RPC+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.ok?r.json():null);
+if(GAME){
+  document.querySelectorAll('img[data-photo]').forEach(im=>rpc('get_photo',{p_game:GAME,p_id:im.dataset.photo}).then(v=>{const u=typeof v==='string'?v:(v&&(v.data||v.photo));if(u)im.src=u}).catch(()=>{}));
+  const th=[...document.querySelectorAll('img[data-thumb]')];
+  if(th.length)rpc('get_thumbs',{p_game:GAME,p_ids:th.map(i=>i.dataset.thumb)}).then(m=>{if(m)th.forEach(i=>{if(m[i.dataset.thumb])i.src=m[i.dataset.thumb]})}).catch(()=>{});
+}
+/* sound: off until tapped (phones require a tap). Music file + small effects made in the browser. */
+let AC=null,soundOn=false,startedAt=performance.now();const music=new Audio('final_music.mp3');music.preload='auto';
+const snd=document.getElementById('sndBtn');
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,t0,dur,vol,type){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.005);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(a.destination);o.start(t0);o.stop(t0+dur+.05)}
+function bell(f,t,v){tone(f,t,.6,v);tone(f*2.01,t,.25,v*.4);tone(f*3.02,t,.12,v*.2)}
+function noiseBurst(t,dur,vol,hp){const a=ac();if(!a)return;const n=a.createBuffer(1,Math.ceil(a.sampleRate*dur),a.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(a.sampleRate*dur/5));const s=a.createBufferSource();s.buffer=n;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=a.createGain();g.gain.value=vol;s.connect(f).connect(g).connect(a.destination);s.start(t)}
+const SFX={
+  sparkle:()=>{const a=ac();if(!a)return;const t=a.currentTime;[1047,1319,1568,2093].forEach((f,k)=>bell(f,t+k*.05,.07))},
+  finale:()=>{const a=ac();if(!a)return;const t=a.currentTime+.3;[1047,1319,1568,2093,2637].forEach((f,k)=>bell(f,t+k*.09,.07))},
+  jingle:()=>{const a=ac();if(!a)return;const t=a.currentTime;noiseBurst(t,.06,.25,6000);[5200,6900,8300].forEach(f=>tone(f,t,.05,.03))},
+  tick:()=>{const a=ac();if(!a)return;tone(3200,a.currentTime,.03,.06)},
+  thud:()=>{const a=ac();if(!a)return;const t=a.currentTime;const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(70,t+.15);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.2)}};
+const POPS={1:[.35,.55,.75,.95,1.15,1.35],2:[.35,.55,.75,.95,1.15,1.35,1.55,1.8],5:[.35,.55,.75,.95],6:[.35,.55,.75,.95],7:[.55,.75,.95,1.15,1.35],8:[.55,.75,.95],9:[.35,.55,.75,.95,1.15,1.35,1.55,1.75]};
+let sfxTimers=[];
+function slideSfx(i){sfxTimers.forEach(clearTimeout);sfxTimers=[];if(!soundOn)return;const at=(s,fn)=>sfxTimers.push(setTimeout(()=>soundOn&&fn(),s*1000));
+  if(i>0)SFX.sparkle();(POPS[i]||[]).forEach(p=>at(p,SFX.jingle));
+  if(i===3||i===4)[.15,.55,.95,1.35].forEach(p=>at(p+.55,SFX.thud));
+  if(i===1)for(let k=0;k<26;k++)at(.5+k*.06,SFX.tick);
+  if(i===2)for(let k=0;k<16;k++)at(1.8+k*.06,SFX.tick);
+  if(i===9||i===10)at(0,SFX.finale);
+  if(i===9)[4.9,5.05,5.2,5.5].forEach((p,k)=>at(p,k<3?SFX.sparkle:SFX.finale))}
+snd.onclick=e=>{e.stopPropagation();soundOn=!soundOn;snd.classList.toggle('on',soundOn);snd.textContent=soundOn?'🔊 Sound on':'🔇 Tap for sound';
+  if(soundOn){ac();try{music.currentTime=Math.min(85,(performance.now()-startedAt)/1000);music.volume=.8;music.play().catch(()=>{})}catch(e){}}else{music.pause()}};
+// The big final chord always lands with "Thank you for playing", even if someone tapped ahead or held to pause
+const FINAL_CHORD=89.0;
+function landFinale(){if(!soundOn)return;const ct=music.currentTime;if(ct>FINAL_CHORD-3.5&&ct<FINAL_CHORD-0.9&&!music.paused)return;
+  let v=music.volume;const fade=setInterval(()=>{v-=.1;if(v>0){music.volume=Math.max(0,v);return}clearInterval(fade);
+    music.currentTime=FINAL_CHORD-1.6;music.volume=.8;music.play().catch(()=>{})},35)}
+const closeMe=()=>{soundOn=false;try{music.pause()}catch(e){};parent.postMessage('recap-close','*')};
+document.getElementById('xBtn').onclick=closeMe;document.getElementById('backBtn').onclick=e=>{e.stopPropagation();closeMe()};
+document.getElementById('backBtn').style.position='relative';document.getElementById('backBtn').style.zIndex=30;
+function fit(){const z=Math.min(1,Math.max(.62,(innerHeight-40)/770));document.querySelectorAll('.wall,.cards,.rows,.ring,.tl,.grid,.hero,.wave').forEach(e=>e.style.zoom=z)}
+fit();addEventListener('resize',fit);
+document.fonts.ready.then(()=>{startedAt=performance.now();go(0)});
+</script></body></html>
