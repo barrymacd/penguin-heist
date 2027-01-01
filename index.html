@@ -465,7 +465,10 @@ html.closed #closedScreen{display:flex;flex-direction:column;align-items:center;
 <script>(function(){var CLOSE_AT=1798826400000,o=false;try{if(/[?&]open\b/.test(location.search))sessionStorage.setItem('ph-open','1');o=sessionStorage.getItem('ph-open')==='1'}catch(e){}
 window.PH_CLOSE_AT=CLOSE_AT;window.PH_CLOSED=!o&&Date.now()>=CLOSE_AT;if(window.PH_CLOSED)document.documentElement.classList.add('closed')})()</script>
 <div id="closedScreen"><h1 class="cs-h">The Heist is closed</h1><div class="cs-vid"><iframe id="csVid" title="The Heist is closed" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>
-<script>if(window.PH_CLOSED)document.getElementById('csVid').src='https://www.youtube-nocookie.com/embed/T1XgFsitnQw?playsinline=1&rel=0';</script>
+<script>if(window.PH_CLOSED){document.getElementById('csVid').src='https://www.youtube-nocookie.com/embed/T1XgFsitnQw?playsinline=1&rel=0';
+/* v4.24: note who sees the closed screen (the commissioner can check it in owner tools) */
+try{var ls=window.localStorage,dv=ls.getItem('ph-dev');if(!dv){dv=Date.now().toString(36)+Math.random().toString(36).slice(2,12);ls.setItem('ph-dev',dv)}
+fetch('https://hvmagjyryzhsratcnqfd.supabase.co/rest/v1/rpc/closed_seen',{method:'POST',headers:{'apikey':'sb_publishable_Ly4nnkiwEK_IvMengUtjLg_LTiRMzDf','Content-Type':'application/json'},body:JSON.stringify({p_token:ls.getItem('ph-token'),p_dev:dv,p_ua:navigator.userAgent}),keepalive:true}).catch(function(){})}catch(e){}}</script>
 
 <div class="gate" id="gate">
   <form class="gcard" id="gateForm">
@@ -672,6 +675,7 @@ window.PH_CLOSE_AT=CLOSE_AT;window.PH_CLOSED=!o&&Date.now()>=CLOSE_AT;if(window.
     <div class="usage" id="usage"><b>Free plan usage</b><div id="usageBody" class="note">Tap refresh to check.</div><button class="linkbtn" type="button" id="usageBtn">Refresh usage</button></div>
     <div class="usage" id="pollAdm" hidden><b>Family vote</b><div id="pollAdmBody" class="note"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><button class="btn small ghost" type="button" id="pollClose">Close vote now</button><button class="btn small ghost" type="button" id="pollDel">Remove from page</button><input type="datetime-local" id="pollTo" style="font:inherit;padding:6px;border-radius:10px;border:1px solid var(--line)"><button class="btn small ghost" type="button" id="pollExt">Extend to this time</button></div></div>
     <div class="usage" id="seenBox"><b>Last seen</b> <span class="note">(only you can see this)</span><div id="seenBody" class="note">Tap refresh to check.</div><button class="linkbtn" type="button" id="seenBtn">Refresh last seen</button></div>
+    <div class="usage" id="closedBox"><b>Saw the closed screen</b> <span class="note">(after 12 PM Jan 1, only you can see this)</span><div id="closedBody" class="note">Tap refresh to check.</div><button class="linkbtn" type="button" id="closedBtn">Refresh</button></div>
     <form class="addf cnform" id="cnForm"><label class="f">Post a commissioner's note<textarea id="cnText" maxlength="1000" rows="3" placeholder="Shows in the feed for everyone, with no points attached."></textarea></label><label class="cnpic"><input type="file" id="cnPhoto" accept="image/*"><span id="cnPhotoTx">📷 Add a photo (optional)</span></label><button class="btn small" type="submit" id="cnGo">Post note</button></form>
     <div id="plist"></div>
     <form class="addf" id="gpwForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 200px">Change game password<input id="gpwNew" autocapitalize="none"></label><button class="btn small" type="submit">Save</button></form>
@@ -684,7 +688,7 @@ window.PH_CLOSE_AT=CLOSE_AT;window.PH_CLOSED=!o&&Date.now()>=CLOSE_AT;if(window.
     <label class="sw"><input type="checkbox" id="nfQuiet" checked><span class="knob" aria-hidden="true"></span><span class="swt"><b>Quiet at night</b><small>Nothing from 10pm to 7am. It'll be waiting in the feed.</small></span></label>
   </div>
   <div class="updrow"><button type="button" class="btn small ghost" id="updBtn">Check for updates</button></div>
-  <p class="note" style="margin-top:12px">Times use Central time. · v4.23 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
+  <p class="note" style="margin-top:12px">Times use Central time. · v4.24 · <button class="linkbtn" id="ownerOpen">Game owner</button> · <button class="linkbtn" id="homeOpen">Add to Home Screen</button> · <button class="linkbtn" id="signOut">Sign this phone out</button></p>
 </div></section>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="logTitle">
@@ -1320,7 +1324,7 @@ const ORN_SHAPE={round:['M37 22a28 28 0 1 1 -0.01 0Z',49],tear:['M37 20C52 34 64
  bell:['M37 20c13 0 19 10 20 22l2 22c1 6 5 8 7 10H8c2-2 6-4 7-10l2-22C18 30 24 20 37 20Z',47],
  star:['M37 18l8.6 17.8 19.4 2.6-14.2 13.4 3.6 19.2L37 61.6 19.6 71l3.6-19.2L9 38.4l19.4-2.6Z',48],
  diamond:['M37 18L63 50 37 82 11 50Z',50],coal:['M20 34c6-10 26-12 36-4 9 7 11 22 6 33-6 12-28 16-40 8-11-7-10-26-2-37Z',51]};
-let boardView='board';const APP_VER='v4.23';
+let boardView='board';const APP_VER='v4.24';
 const ornHr=t=>+new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}).format(new Date(t))%24;
 const ornGap=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?` ${m%60} min`:''}`};
 /* On a Roll: Central calendar days; Dec 25 (freeze) doesn't break a streak. */
@@ -2004,6 +2008,16 @@ async function loadSeen(){
   }catch(err){B.textContent=err.message}
 }
 $('#seenBtn').addEventListener('click',loadSeen);
+const devName=u=>/iPad/.test(u)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'Android':/Macintosh/.test(u)?'Mac':/Windows/.test(u)?'Windows PC':'a device';
+async function loadClosed(){
+  if(!isAdmin())return;const B=$('#closedBody');B.textContent='Checking…';
+  try{const rows=await rpc('admin_closed_views',{p_game:game,p_admin:admin})||[];
+    if(!rows.length){B.textContent='Nobody yet.';return}
+    const named=rows.filter(r=>r.nickname).length;
+    B.innerHTML=`<div style="margin-bottom:4px">${rows.length} device${rows.length>1?'s':''}, ${named} signed in</div><div class="seenl">`+rows.map(r=>`<div class="seenr"><span>${r.nickname?`<b>${esc(r.nickname)}</b> · ${esc((r.team||'').replace(/^The /,''))}`:`<b>Not signed in</b> · ${esc(devName(r.ua||''))}`}</span><span>${esc(when(r.first))}${r.views>1?` <small>· ${r.views} visits</small>`:''}</span></div>`).join('')+'</div>';
+  }catch(err){B.textContent=err.message}
+}
+$('#closedBtn').addEventListener('click',loadClosed);
 const plainUrl=()=>history.replaceState(null,'',location.pathname+location.search);
 if(standalone)$('#homeOpen').hidden=true;
 /* pull down to refresh in the Home Screen app (web browsers already have their own) */
